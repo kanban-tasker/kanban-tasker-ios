@@ -7,6 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D0CED0C10000000100000000 /* LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = D0CED0C10000000000000000 /* LICENSE.txt */; };
+		D0CED0C10000000100000001 /* THIRD_PARTY_LICENSES.txt in Resources */ = {isa = PBXBuildFile; fileRef = D0CED0C10000000000000001 /* THIRD_PARTY_LICENSES.txt */; };
+		D0CED0C10000000100000002 /* THIRD_PARTY_NOTICES.md in Resources */ = {isa = PBXBuildFile; fileRef = D0CED0C10000000000000002 /* THIRD_PARTY_NOTICES.md */; };
+		D0CED0C10000000200000000 /* LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = D0CED0C10000000000000000 /* LICENSE.txt */; };
+		D0CED0C10000000200000001 /* THIRD_PARTY_LICENSES.txt in Resources */ = {isa = PBXBuildFile; fileRef = D0CED0C10000000000000001 /* THIRD_PARTY_LICENSES.txt */; };
+		D0CED0C10000000200000002 /* THIRD_PARTY_NOTICES.md in Resources */ = {isa = PBXBuildFile; fileRef = D0CED0C10000000000000002 /* THIRD_PARTY_NOTICES.md */; };
+		D0CED0C10000000300000000 /* LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = D0CED0C10000000000000000 /* LICENSE.txt */; };
+		D0CED0C10000000300000001 /* THIRD_PARTY_LICENSES.txt in Resources */ = {isa = PBXBuildFile; fileRef = D0CED0C10000000000000001 /* THIRD_PARTY_LICENSES.txt */; };
+		D0CED0C10000000300000002 /* THIRD_PARTY_NOTICES.md in Resources */ = {isa = PBXBuildFile; fileRef = D0CED0C10000000000000002 /* THIRD_PARTY_NOTICES.md */; };
+		D0CED0C10000000400000000 /* LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = D0CED0C10000000000000000 /* LICENSE.txt */; };
+		D0CED0C10000000400000001 /* THIRD_PARTY_LICENSES.txt in Resources */ = {isa = PBXBuildFile; fileRef = D0CED0C10000000000000001 /* THIRD_PARTY_LICENSES.txt */; };
+		D0CED0C10000000400000002 /* THIRD_PARTY_NOTICES.md in Resources */ = {isa = PBXBuildFile; fileRef = D0CED0C10000000000000002 /* THIRD_PARTY_NOTICES.md */; };
 		5AA9E6102FB2E001008888ED /* MSAL in Frameworks */ = {isa = PBXBuildFile; productRef = 5AA9E60F2FB2E001008888ED /* MSAL */; };
 		5AA9E8A62FB6942E008888ED /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5AA9E8A52FB6942D008888ED /* StoreKit.framework */; };
 		5AA9E9032FCF0001008888ED /* KanbanTaskerWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5AA9E9022FCF0001008888ED /* KanbanTaskerWidgets.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -91,6 +103,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		D0CED0C10000000000000000 /* LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE.txt; sourceTree = "<group>"; };
+		D0CED0C10000000000000001 /* THIRD_PARTY_LICENSES.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = THIRD_PARTY_LICENSES.txt; sourceTree = "<group>"; };
+		D0CED0C10000000000000002 /* THIRD_PARTY_NOTICES.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = THIRD_PARTY_NOTICES.md; sourceTree = "<group>"; };
 		5AA9E5F62FB2D91E008888ED /* KanbanTasker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KanbanTasker.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5AA9E6202FB2E101008888ED /* KanbanTaskerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KanbanTaskerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5AA9E6302FB2E201008888ED /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
@@ -230,6 +245,9 @@
 		5AA9E5ED2FB2D91E008888ED = {
 			isa = PBXGroup;
 			children = (
+				D0CED0C10000000000000000 /* LICENSE.txt */,
+				D0CED0C10000000000000001 /* THIRD_PARTY_LICENSES.txt */,
+				D0CED0C10000000000000002 /* THIRD_PARTY_NOTICES.md */,
 				5AA9E5F82FB2D91E008888ED /* KanbanTasker */,
 				5AA9E9002FCF0001008888ED /* Shared */,
 				5AA9E9012FCF0001008888ED /* KanbanTaskerWidgets */,
@@ -492,6 +510,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D0CED0C10000000100000000 /* LICENSE.txt in Resources */,
+				D0CED0C10000000100000001 /* THIRD_PARTY_LICENSES.txt in Resources */,
+				D0CED0C10000000100000002 /* THIRD_PARTY_NOTICES.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -506,6 +527,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D0CED0C10000000200000000 /* LICENSE.txt in Resources */,
+				D0CED0C10000000200000001 /* THIRD_PARTY_LICENSES.txt in Resources */,
+				D0CED0C10000000200000002 /* THIRD_PARTY_NOTICES.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -513,6 +537,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D0CED0C10000000300000000 /* LICENSE.txt in Resources */,
+				D0CED0C10000000300000001 /* THIRD_PARTY_LICENSES.txt in Resources */,
+				D0CED0C10000000300000002 /* THIRD_PARTY_NOTICES.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -520,6 +547,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D0CED0C10000000400000000 /* LICENSE.txt in Resources */,
+				D0CED0C10000000400000001 /* THIRD_PARTY_LICENSES.txt in Resources */,
+				D0CED0C10000000400000002 /* THIRD_PARTY_NOTICES.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -778,6 +808,9 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 5AA9E6312FB2E201008888ED /* Release.xcconfig */;
 			buildSettings = {
+				DEPLOYMENT_POSTPROCESSING = YES;
+				STRIP_INSTALLED_PRODUCT = YES;
+				STRIP_STYLE = "non-global";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = KanbanTasker/KanbanTasker.entitlements;
@@ -905,6 +938,9 @@
 		5AA9E90B2FCF0001008888ED /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				DEPLOYMENT_POSTPROCESSING = YES;
+				STRIP_INSTALLED_PRODUCT = YES;
+				STRIP_STYLE = "non-global";
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = KanbanTaskerWidgets/KanbanTaskerWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -966,6 +1002,9 @@
 		7B0000082FF00001008888ED /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				DEPLOYMENT_POSTPROCESSING = YES;
+				STRIP_INSTALLED_PRODUCT = YES;
+				STRIP_STYLE = "non-global";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = KanbanTaskerWatch/KanbanTaskerWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -1029,6 +1068,9 @@
 		7B0000122FF00001008888ED /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				DEPLOYMENT_POSTPROCESSING = YES;
+				STRIP_INSTALLED_PRODUCT = YES;
+				STRIP_STYLE = "non-global";
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = KanbanTaskerWatchWidgets/KanbanTaskerWatchWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;

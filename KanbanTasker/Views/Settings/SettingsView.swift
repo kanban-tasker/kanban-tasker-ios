@@ -644,6 +644,7 @@ struct SettingsView: View {
         Section("About") {
             LabeledContent("Version", value: AppVersionInfo.currentVersionDisplayValue)
             LabeledContent("Build", value: AppVersionInfo.currentBuildDisplayValue)
+            SoftwareNoticesButton()
             AppLegalLinks()
             if let permission = KoraSharingPermission(store: store) {
                 KoraSharingSettingsRow(permission: permission)

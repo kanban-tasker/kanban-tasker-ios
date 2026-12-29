@@ -5,6 +5,15 @@ import Testing
 @MainActor
 struct WatchAgendaEnvelopeTests {
     @Test
+    func watchCanReadBundledNoticesWithoutThePhone() throws {
+        #expect(SoftwareNotice.allCases.count == 3)
+        for notice in SoftwareNotice.allCases {
+            let text = try #require(notice.contents())
+            #expect(!text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+    }
+
+    @Test
     func appStartsInDedicatedSynchronizationBeforeNavigationIsConstructed() {
         #expect(WatchAgendaPresentationPolicy.showsDedicatedInitialSynchronization(
             hasStarted: false,

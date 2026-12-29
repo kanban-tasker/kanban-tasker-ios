@@ -8,7 +8,8 @@ import subprocess
 
 SOURCE = Path(__file__).resolve().parents[1]
 PLACEHOLDER = "org.example.boards.community"
-TREES = ("Configs", "Shared", "KanbanTasker.xcodeproj", "KanbanTasker", "KanbanTaskerTests",
+TREES = ("LICENSE.txt", "THIRD_PARTY_LICENSES.txt", "THIRD_PARTY_NOTICES.md",
+         "Configs", "Shared", "KanbanTasker.xcodeproj", "KanbanTasker", "KanbanTaskerTests",
          "KanbanTaskerWatch", "KanbanTaskerWatchTests", "KanbanTaskerWidgets", "KanbanTaskerWatchWidgets")
 
 

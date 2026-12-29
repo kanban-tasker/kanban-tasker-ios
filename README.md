@@ -28,5 +28,6 @@ For a real device, [generate a project with your identifiers](docs/configuration
 
 [Contributing](CONTRIBUTING.md) · [Getting help](SUPPORT.md) · [Private reporting](SECURITY.md) · [Changes](CHANGELOG.md)
 
+Read **Software licenses** offline from sign-in, Settings → About or the Watch agenda. See [release checks](docs/testing.md#check-an-offline-release) for the app and embedded widgets.
 
 [License](LICENSE.txt) · [Third-party notices](THIRD_PARTY_NOTICES.md)

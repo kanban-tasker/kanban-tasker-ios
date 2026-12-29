@@ -4,6 +4,18 @@ import XCTest
 
 final class AppleReleasePrivacyTests: XCTestCase {
     @MainActor
+    func testLicenseReaderLoadsAllOfflineResources() throws {
+        XCTAssertEqual(Set(SoftwareNotice.allCases.map(\.rawValue)),
+                       ["LICENSE.txt", "THIRD_PARTY_LICENSES.txt", "THIRD_PARTY_NOTICES.md"])
+        for notice in SoftwareNotice.allCases {
+            let text = try XCTUnwrap(notice.contents(), "Missing bundle resource \(notice.rawValue)")
+            XCTAssertFalse(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+        XCTAssertTrue(SoftwareNotice.project.contents()?.contains("Permission is hereby granted") == true)
+        XCTAssertTrue(SoftwareNotice.dependencies.contents()?.contains("Copyright") == true)
+    }
+
+    @MainActor
     func testOperatorLinksAreExplicitAndNeverApplyToManagedBuilds() throws {
         let values = ["PRIVACY_URL": "https://operator.example.org/policy",
                       "TERMS_URL": "https://terms.example.org:8443/terms",

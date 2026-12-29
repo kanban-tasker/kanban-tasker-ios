@@ -18,6 +18,12 @@ Check About, Send feedback, Kora sharing and the account-deletion recovery state
 
 Use fixtures for missing, disabled, granted and expired Billing. Exercise an account switch and a canceled login. Compare Today and Calendar in two time zones. Check widget navigation and a restored session with a device build. Label simulator and StoreKit fixture results separately from signed-device results.
 
+## Source and asset rights
+
+The [MIT license](LICENSE.txt) covers original project code, original neutral icons and original sample screenshots. Third-party logos, system symbols and hosted brand assets have separate terms. Use your own app branding for independent distribution.
+
+Before submitting, check that you can contribute your work under the project license. For third-party material, include its source, version and redistribution terms. Preserve upstream attribution. Use fictional accounts and content in screenshots. If you change a dependency, compare the resolved packages against [the notices](THIRD_PARTY_NOTICES.md) and update [the bundled license texts](THIRD_PARTY_LICENSES.txt) as needed. Run the [offline notice checks](docs/testing.md#check-an-offline-release) before distributing an app.
+
 ## Sending a change
 
-Explain the behavior before and after the change and list which checks ran. Call out any required configuration, migration or rollback steps. Keep local settings, provider registrations, store files and real user data out of the diff. List the source and redistribution terms of new dependencies and assets. Use the [private process](SECURITY.md) for sensitive reports.
+Explain the behavior before and after the change and list which checks ran. Call out any required configuration, migration or rollback steps. Keep local settings, provider registrations, store files and real user data out of the diff. Use the [private process](SECURITY.md) for sensitive reports.

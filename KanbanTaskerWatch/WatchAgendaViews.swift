@@ -135,6 +135,7 @@ private struct WatchAgendaView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            SoftwareNoticesButton()
         }
     }
 
@@ -208,6 +209,7 @@ private struct WatchAgendaView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
+            SoftwareNoticesButton()
         }
     }
 
@@ -224,6 +226,7 @@ private struct WatchAgendaView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
+            SoftwareNoticesButton()
         }
     }
 }

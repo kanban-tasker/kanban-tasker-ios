@@ -134,6 +134,8 @@ struct SignInView: View {
                                 RoundedRectangle(cornerRadius: 22, style: .continuous)
                                     .stroke(SignInPalette.panelBorder, lineWidth: 1)
                             }
+                            SoftwareNoticesButton()
+                                .font(.footnote)
                             if OperatorServiceLinks.current.hasLinks {
                                 VStack(spacing: 0) {
                                     AppLegalLinks()

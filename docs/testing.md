@@ -19,6 +19,22 @@ The workflow uses GitHub's [hosted Xcode 27 image](https://github.com/actions/ru
 
 The default app uses server sign-in. The independent billing test checks server access with billing on and off, rejects conflicting status and confirms that no product, recovery or restore calls reach StoreKit. Store-specific mocks require a second test host. The mac pass runs BillingStoreTests in an isolated unsigned Debug host with the managed compilation condition, a reserved invalid origin and no operator configuration. Never ship that test build. Run `bash checks/community.sh providers` for the macOS provider checks alone. They use generated identifiers and fixture values, check the bundled provider selection and receipt isolation, and never complete a real provider login. Signed-device callback and consent checks still require your own registrations. Use a local Debug override only after checking the default build. Keep overrides outside version control and use separate app containers when changing installations.
 
+## Check an offline release
+
+Turn off network access in a test environment. Open **Software licenses** on the sign-in screen or in **Settings → About**. On Apple Watch, scroll to the end of the agenda, empty state or sign-in instructions. Open each document and check that the final lines are readable. Widgets include their own copies, and users can read them in the app.
+
+Run these checks from the source revision used to build each app. Use Python 3.9 or newer and replace the sample paths with your own unpacked Release bundles.
+
+```sh
+python3 -B checks/test_release_bundle.py
+python3 -B checks/release_bundle.py /path/to/ios/KanbanTasker.app
+python3 -B checks/release_bundle.py /path/to/mac/KanbanTasker.app
+```
+
+The [bundle check](../checks/release_bundle.py) compares the three notice files byte for byte against the repository. It checks the app executable and, on iOS, the embedded Watch app and both widget executables for the current home and checkout paths. For an archive built elsewhere, pass the original directories with repeated `--build-root /path/to/directory` options. Keep the same line endings as the build checkout.
+
+Release builds strip local symbols during Xcode postprocessing. Keep the matching dSYMs in private storage for crash reports. The path check only covers the specified markers in the target executables. Review embedded resources, final signing identities, entitlements and dependency terms separately.
+
 ## Check the app against your server
 
 1. Sign in and verify the intended workspace opens. Cancel a second sign-in, relaunch, and verify no stale callback changes your account.
