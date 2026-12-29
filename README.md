@@ -24,6 +24,14 @@ For a real device, [generate a project with your identifiers](docs/configuration
 | Run automated tests or exercise a signed build | [Verification guide](docs/testing.md) |
 | Preserve an existing session and installation identity | [Compatibility](COMPATIBILITY.md) |
 
+## Forks and branding
+
+You can fork the repository, build locally and contribute without renaming anything. If you distribute your own app or offer a separate service, please use a distinct name and logo. You can say “based on Kanban Tasker” without presenting your version as official.
+
+Use your own bundle IDs for the app and its extensions, signing team, associated domains and sign-in registrations. Publish your own support and privacy links.
+
+The [MIT license](LICENSE.txt) covers the original code and neutral sample artwork. Keep the copyright and license notices. The official Kanban Tasker name and logo are separate from the sample artwork. This guidance does not add conditions to the MIT license.
+
 ## Project guides
 
 [Contributing](CONTRIBUTING.md) · [Getting help](SUPPORT.md) · [Private reporting](SECURITY.md) · [Changes](CHANGELOG.md)
