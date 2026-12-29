@@ -1,17 +1,30 @@
 # Kanban Tasker for Apple platforms
 
-Build a SwiftUI client for your Kanban server on iPhone, iPad, Mac and Apple Watch. The project includes widgets, watch companions and tests. Targets support iOS, iPadOS, macOS and watchOS 26 or later.
+Build a SwiftUI client for your own Kanban Tasker server. The app runs on iPhone, iPad and Mac, with an Apple Watch companion and widgets. All four platforms require OS version 26 or later.
+
+## Try the project without a server
+
+On a Mac with Xcode 27 and the iOS 27 simulator runtime, run this from the repository root.
+
+```sh
+bash checks/community.sh phone
+```
+
+The runner creates a temporary iPhone simulator, runs the app tests with fixtures and removes the simulator afterward. You can use it without an Apple development team or a purchase account. The [verification guide](docs/testing.md) also covers Mac and Apple Watch tests.
 
 ## Run on a simulator
 
-1. Use a Mac with Xcode 27 and the iOS 27 simulator runtime. Start a Kanban API with OpenID Connect enabled. The API's disposable Compose demo works on the same Mac.
-2. In the checkout, create `Configs/Debug.local.xcconfig` and point it to that API. For the local demo use this line.
+1. Start a Kanban API with OpenID Connect enabled. For the local demo, follow **Container quick start** in the `kanban-tasker` repository on the same Mac. Wait for `http://127.0.0.1:51470/health/ready` to return HTTP 200.
+2. In the Apple checkout, create the Git-ignored file `Configs/Debug.local.xcconfig`. For the local demo use this line.
 
    ```xcconfig
    API_BASE_URL = http:/$()/127.0.0.1:51470
    ```
 
-3. Open `KanbanTasker.xcodeproj`. Select the **KanbanTasker** scheme and an iPhone simulator. Run the app, sign in through the browser and check Today and Boards. The default server placeholder cannot sign you in.
+   Keep `/$()/` as written so Xcode treats the slashes as part of the URL. For a remote server, use its [HTTPS origin](docs/configuration.md#which-file-wins). The default placeholder cannot sign you in.
+
+3. Open `KanbanTasker.xcodeproj`. Select the **KanbanTasker** scheme and an iPhone simulator. Run the app, choose **Continue with single sign-on** and sign in through the browser. Use the demo account from the API setup guide if you started the local example.
+4. Open Boards, create a task due today and check that it appears in Today. Relaunch and confirm the task is still there. Rebuild after changing the API origin.
 
 For a real device, [generate a project with your identifiers](docs/configuration.md#use-your-own-native-registrations) and use a reachable HTTPS origin. Your signing team supplies the provisioning profiles. Direct Microsoft, Google and Apple sign-in are optional. Billing is a separate server choice. This client shows the server's plan when enabled and omits StoreKit purchases and restore.
 
