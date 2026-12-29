@@ -303,6 +303,10 @@ final class AIChatViewModel {
     }
 
     func refreshQuote(using store: WorkspaceStore, billing: BillingStore? = nil) async {
+        if billing?.hasUnmeteredAI == true {
+            clearDraftQuote()
+            return
+        }
         guard allowsSharing(store) else { return }
         let access = billing?.aiAccess ?? .allowed
         guard access == .allowed else {
@@ -454,45 +458,49 @@ final class AIChatViewModel {
         let request = request(content: content, systemContent: systemContent, workspaceId: workspaceId,
             boardId: context.boardId, projectedMessages: projectedMessages)
         let conversationContext = AiConversationContextMessage(role: .system, content: systemContent)
-        do {
-            guard allowsSharing(store) else { return }
-            let quote = try await store.api.quoteAiChatUsage(request)
-            guard canContinue(context, store: store, billing: billing) else { return }
-            if isVisible(context, store: store) {
-                usageQuote = quote
-                quotedInput = content
-                needsCreditTopUp = !quote.allowed
-            }
-            guard quote.allowed else {
+        if billing?.hasUnmeteredAI == true {
+            clearDraftQuote()
+        } else {
+            do {
+                guard allowsSharing(store) else { return }
+                let quote = try await store.api.quoteAiChatUsage(request)
+                guard canContinue(context, store: store, billing: billing) else { return }
                 if isVisible(context, store: store) {
-                    errorMessage = "You're out of AI credits. Add credits to keep using Kora."
+                    usageQuote = quote
+                    quotedInput = content
+                    needsCreditTopUp = !quote.allowed
                 }
-                await billing?.refreshAccountBilling(forceRefresh: true)
+                guard quote.allowed else {
+                    if isVisible(context, store: store) {
+                        errorMessage = "You're out of AI credits. Add credits to keep using Kora."
+                    }
+                    await billing?.refreshAccountBilling(forceRefresh: true)
+                    return
+                }
+                pendingReservedCredits = quote.estimatedQuantity
+                if isVisible(context, store: store) {
+                    clearDraftQuote(keepTopUpState: true)
+                }
+            } catch {
+                guard !(error is CancellationError),
+                      canContinue(context, store: store, billing: billing)
+                else { return }
+                if let denial = AiAvailability.rejection(from: error) {
+                    if isVisible(context, store: store) {
+                        region.recordDenial(denial)
+                        showRegionalDenial(denial)
+                    }
+                    return
+                }
+                if let apiError = error as? APIError, apiError.statusCode == 402 {
+                    if isVisible(context, store: store) {
+                        needsCreditTopUp = apiError.billingAvailabilityIssue == nil
+                        errorMessage = APIError.userFacingMessage(for: error)
+                    }
+                    await billing?.refreshAccountBilling(forceRefresh: true)
+                }
                 return
             }
-            pendingReservedCredits = quote.estimatedQuantity
-            if isVisible(context, store: store) {
-                clearDraftQuote(keepTopUpState: true)
-            }
-        } catch {
-            guard !(error is CancellationError),
-                  canContinue(context, store: store, billing: billing)
-            else { return }
-            if let denial = AiAvailability.rejection(from: error) {
-                if isVisible(context, store: store) {
-                    region.recordDenial(denial)
-                    showRegionalDenial(denial)
-                }
-                return
-            }
-            if let apiError = error as? APIError, apiError.statusCode == 402 {
-                if isVisible(context, store: store) {
-                    needsCreditTopUp = apiError.billingAvailabilityIssue == nil
-                    errorMessage = APIError.userFacingMessage(for: error)
-                }
-                await billing?.refreshAccountBilling(forceRefresh: true)
-            }
-            return
         }
         guard allowsSharing(store), canContinue(context, store: store, billing: billing) else { return }
         let userMessage = AiChatMessage(role: .user, content: content)
@@ -1070,6 +1078,7 @@ final class AIChatViewModel {
         guard !content.isEmpty, store.isAuthenticated, store.selectedWorkspaceId > 0 else { return }
         let owner = configureHistory(using: store), api = store.api
         let intent = activeConversationGeneration, boardID = selectedBoardId
+        let unmetered = billing?.hasUnmeteredAI == true
         let selected = selectedConversation, sendID = UUID()
         activeSendID = sendID
         isBusy = true
@@ -1085,20 +1094,26 @@ final class AIChatViewModel {
             guard let self, let store, self.allowsSharing(store), self.ownsHistory(owner, store: store),
                   self.activeConversationGeneration == intent, self.selectedBoardId == boardID,
                   prompt != nil || self.input.trimmingCharacters(in: .whitespacesAndNewlines) == content,
-                  (billing?.aiAccess ?? .allowed) == .allowed else { throw CancellationError() }
+                  (billing?.aiAccess ?? .allowed) == .allowed,
+                  (billing?.hasUnmeteredAI == true) == unmetered else { throw CancellationError() }
         }
         do {
             let system = try await workspaceContextContent(store: store, workspaceId: owner.workspaceID, boardId: boardID)
-            let quoteHistory = try await hostedQuoteMessages(using: store, fallback: [])
-            try admission()
-            let quote = try await api.quoteAiChatUsage(request(content: content, systemContent: system,
-                workspaceId: owner.workspaceID, boardId: boardID, projectedMessages: quoteHistory))
-            try admission()
-            usageQuote = quote
-            quotedInput = content
-            needsCreditTopUp = !quote.allowed
-            guard quote.allowed else { return }
-            pendingReservedCredits = quote.estimatedQuantity
+            if unmetered {
+                try admission()
+                clearDraftQuote()
+            } else {
+                let quoteHistory = try await hostedQuoteMessages(using: store, fallback: [])
+                try admission()
+                let quote = try await api.quoteAiChatUsage(request(content: content, systemContent: system,
+                    workspaceId: owner.workspaceID, boardId: boardID, projectedMessages: quoteHistory))
+                try admission()
+                usageQuote = quote
+                quotedInput = content
+                needsCreditTopUp = !quote.allowed
+                guard quote.allowed else { return }
+                pendingReservedCredits = quote.estimatedQuantity
+            }
             let conversation: AiConversationSummary
             if let selected {
                 conversation = selected

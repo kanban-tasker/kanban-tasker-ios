@@ -5351,6 +5351,20 @@ private func testConfiguration(
     )
 }
 
+@MainActor
+func makeKoraBillingFixture(unmetered: Bool, enabled: Bool = true) async -> BillingStore {
+    var snapshot = testBackendOverview(planCode: "personal_monthly")
+    snapshot.billingEnabled = !unmetered
+    snapshot.status?.subscriptionStatus = unmetered ? "disabled" : "active"
+    snapshot.entitlements?.features["ai_assistant"] = .bool(enabled)
+    let store = BillingStore(
+        configuration: testConfiguration(mode: .appleBackend), service: MockBillingService(),
+        billingOverviewLoader: { [snapshot] _ in snapshot }
+    )
+    _ = await store.refreshOverview(forceRefresh: true)
+    return store
+}
+
 private func testBackendOverview(
     planCode: String,
     workspaceAccess: BillingFeatureValue? = .bool(true)

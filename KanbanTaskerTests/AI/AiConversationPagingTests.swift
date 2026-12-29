@@ -39,6 +39,25 @@ final class AiConversationPagingTests: XCTestCase {
         XCTAssertEqual(model.input, "Private draft")
     }
 
+    func testOnlyExplicitUnmeteredKoraSkipsCreditQuotesAndStillSendsThroughAPI() async {
+        for (unmetered, enabled) in [(true, true), (true, false), (false, true)] {
+            let fixture = AiHistoryHTTPFixture()
+            let store = makeStore(fixture)
+            let billing = await makeKoraBillingFixture(unmetered: unmetered, enabled: enabled)
+            let model = AIChatViewModel(allowsSharing: { _ in true })
+            model.input = "First question"
+            await model.refreshQuote(using: store, billing: billing)
+            await model.send(using: store, billing: billing)
+            let paths = fixture.dataRequests.map { $0.url!.path }
+            XCTAssertEqual(paths.contains { $0.hasSuffix("/quote") }, !unmetered && enabled)
+            XCTAssertEqual(paths.filter { $0.hasSuffix("/send") }.count, enabled ? 1 : 0)
+            if unmetered {
+                XCTAssertNil(model.usageQuote)
+                XCTAssertFalse(model.needsCreditTopUp)
+            }
+        }
+    }
+
     func testFirstSendShowsOneLocalMessageDuringPreparationAndOnlySavedPairDuringRefresh() async throws {
         let fixture = AiHistoryHTTPFixture()
         let store = makeStore(fixture)

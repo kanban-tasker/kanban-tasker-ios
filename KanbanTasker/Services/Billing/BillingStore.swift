@@ -518,6 +518,14 @@ final class BillingStore {
         featureAccess(for: "ai_assistant")
     }
 
+    // Only the server's explicit unmetered feature grant replaces a credit quote.
+    // A hidden storefront, unavailable overview or local StoreKit mode never does.
+    var hasUnmeteredAI: Bool {
+        configuration.mode == .appleBackend &&
+            ServerBillingPolicy.unmetered(enabled: overview?.billingEnabled, status: overview?.status?.subscriptionStatus) &&
+            featureAccess(for: "workspace_access") == .allowed && aiAccess == .allowed
+    }
+
     var microsoftTodoAccess: BillingFeatureAccess {
         featureAccess(for: "integrations.microsoft_todo")
     }
