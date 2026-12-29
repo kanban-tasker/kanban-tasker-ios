@@ -96,9 +96,12 @@ phone() {
 }
 watch() {
   new_device watchOS Apple-Watch-Series-11-46mm
+  local bundle="$work/watch.xcresult"
   xcodebuild "${args[@]}" -scheme KanbanTaskerWatch -derivedDataPath "$work/watch" \
     -destination "platform=watchOS Simulator,id=$device" CODE_SIGNING_ALLOWED=NO \
-    -only-testing:KanbanTaskerWatchTests test
+    -resultBundlePath "$bundle" -only-testing:KanbanTaskerWatchTests test
+  # XCTest can report zero before Swift Testing runs. Read the combined result.
+  xcrun xcresulttool get test-results summary --path "$bundle" | python3 -B checks/watch_results.py
   remove_device
 }
 case "${1:-all}" in

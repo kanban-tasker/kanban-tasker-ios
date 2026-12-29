@@ -19,6 +19,8 @@ jobs:
       matrix:
         suite: [mac, phone, watch]
     steps:
+      - name: Require a GitHub-hosted runner
+        run: test "${{ runner.environment }}" = "github-hosted"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
@@ -27,5 +29,8 @@ jobs:
         run: |
           swiftc KanbanTasker/Services/Authentication/ServerLogin.swift checks/ServerPolicy.swift -o "$RUNNER_TEMP/server-policy"
           "$RUNNER_TEMP/server-policy"
+      - name: Check watch result handling
+        if: matrix.suite == 'watch'
+        run: python3 -B checks/test_watch_results.py
       - name: Run isolated Apple tests
         run: bash checks/community.sh "${{ matrix.suite }}"
