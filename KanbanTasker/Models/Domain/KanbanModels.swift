@@ -122,6 +122,10 @@ enum UserFeedbackCategory: String, Codable, CaseIterable, Identifiable, Sendable
     case questionHelp = "question_help"
     case other = "other"
 
+    nonisolated func label(commerceVisible: Bool) -> String {
+        self == .billingAccount && !commerceVisible ? "Account" : label
+    }
+
     nonisolated var id: String { rawValue }
 
     nonisolated var label: String {

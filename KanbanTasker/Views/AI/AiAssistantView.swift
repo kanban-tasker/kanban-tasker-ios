@@ -99,7 +99,7 @@ struct AiAssistantView: View {
                                         transcriptBoundary(window, older: true)
                                     }
                                     ForEach(viewModel.displayedMessages) { message in
-                                        ChatBubble(message: message, onCopy: copyMessage, onOpenTaskLink: { url in
+                                        ChatBubble(message: message, commerceVisible: billing.commerceVisible, onCopy: copyMessage, onOpenTaskLink: { url in
                                             Task {
                                                 await kora.openTaskLink(url, messageID: message.id, using: store,
                                                                         waitsForDismissal: showsDismissButton)
@@ -138,7 +138,7 @@ struct AiAssistantView: View {
                                 switch AiRegionalOffer(viewModel.region.decision) {
                                 case .available:
                                     PersonalRequiredView(featureKey: "ai_assistant") {
-                                        subscriptionPresentation.present(.aiCredits)
+                                        subscriptionPresentation.present(.aiCredits, commerceVisible: billing.commerceVisible)
                                     }
                                 case .blocked(let message):
                                     regionNotice(message, identifier: "kora-plan-region-notice")
@@ -315,7 +315,7 @@ struct AiAssistantView: View {
                     sendSuggestion: { suggestion in
                         settingsSuggestion = sharingIntent(for: .suggestion(suggestion))
                     },
-                    buyCredits: { subscriptionPresentation.present(.aiCredits) }
+                    buyCredits: { subscriptionPresentation.present(.aiCredits, commerceVisible: billing.commerceVisible) }
                 )
             }
             .sheet(isPresented: $isShowingKoraHistory) {
@@ -583,7 +583,7 @@ struct AiAssistantView: View {
     private var creditStatusPill: some View {
         if billing.managedPurchaseControlsVisible {
             Button {
-                subscriptionPresentation.present(.aiCredits)
+                subscriptionPresentation.present(.aiCredits, commerceVisible: billing.commerceVisible)
             } label: {
                 creditStatusLabel
             }
@@ -1672,6 +1672,8 @@ private struct QuoteSummaryView: View {
 struct ChatBubble: View {
     @Environment(\.ktPlatformContext) private var platform
     var message: AiChatMessage
+    var commerceVisible = false
+    var displayedCharge: Int? { commerceVisible ? message.chargedCredits : nil }
     var onCopy: (String) -> Void
     var onOpenTaskLink: (URL) -> Void
 
@@ -1784,7 +1786,7 @@ struct ChatBubble: View {
                     KoraActionResultsView(actions: remainingActions)
                 }
 
-                if let chargedCredits = message.chargedCredits {
+                if let chargedCredits = displayedCharge {
                     Text(CountLabelText.creditsUsed(chargedCredits))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)

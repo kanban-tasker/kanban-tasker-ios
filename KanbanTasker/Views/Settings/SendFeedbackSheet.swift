@@ -67,6 +67,7 @@ struct SendFeedbackLayoutPolicy: Equatable, Sendable {
 }
 
 struct SendFeedbackSheet: View {
+    @Environment(BillingStore.self) private var billing
     private let maxMessageLength = 8_000
 
     var api: any KanbanAPIProviding
@@ -305,7 +306,7 @@ struct SendFeedbackSheet: View {
     @ViewBuilder
     private var categoryOptions: some View {
         ForEach(UserFeedbackCategory.allCases) { category in
-            Text(category.label).tag(category)
+            Text(category.label(commerceVisible: billing.commerceVisible)).tag(category)
         }
     }
 

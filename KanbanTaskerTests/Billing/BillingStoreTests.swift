@@ -81,7 +81,7 @@ final class IndependentBillingTests: XCTestCase {
 
     func testServerEntitlementsNeverStartStoreKit() async throws {
         try XCTSkipUnless(AppConfiguration.independent, "Run with the default server sign-in host.")
-        for (enabled, status) in [(false, "disabled"), (true, "active"), (false, "active")] {
+        for (enabled, status) in [(false, "disabled"), (true, "active"), (false, "active"), (true, "disabled")] {
             var fixture = testBackendOverview(planCode: "personal_monthly")
             fixture.billingEnabled = enabled
             fixture.status?.subscriptionStatus = status
@@ -93,8 +93,8 @@ final class IndependentBillingTests: XCTestCase {
             XCTAssertFalse(store.commerceVisible)
             let loaded = await store.refreshOverview(forceRefresh: true)
             XCTAssertTrue(loaded)
-            XCTAssertEqual(store.workspaceAccess, !enabled && status == "active" ? .unavailable : .allowed)
-            XCTAssertEqual(store.commerceVisible, status != "disabled")
+            XCTAssertEqual(store.workspaceAccess, enabled == (status == "active") ? .allowed : .unavailable)
+            XCTAssertEqual(store.commerceVisible, enabled && status != "disabled")
             XCTAssertFalse(store.canRestoreAppStorePurchases)
             XCTAssertFalse(store.managedPurchaseControlsVisible)
             XCTAssertFalse(store.shouldShowCreditTopUp(region: .available, needsTopUp: true))

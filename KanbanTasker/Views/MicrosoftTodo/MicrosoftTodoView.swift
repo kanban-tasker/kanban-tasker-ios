@@ -83,7 +83,7 @@ struct MicrosoftTodoView: View {
                         }
                     case .requiresPersonal:
                         PersonalRequiredView(featureKey: "integrations.microsoft_todo") {
-                            subscriptionPresentation.present(.microsoftTodo)
+                            subscriptionPresentation.present(.microsoftTodo, commerceVisible: billing.commerceVisible)
                         }
                         .padding(.horizontal, KTDesign.screenPadding)
                     case .checking:

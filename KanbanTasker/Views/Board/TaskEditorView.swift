@@ -1185,7 +1185,7 @@ struct TaskEditorView: View {
                     availableAttachmentsContent
                 case .requiresPersonal:
                     PersonalRequiredView(featureKey: "attachments.enabled") {
-                        subscriptionPresentation.present(.attachments)
+                        subscriptionPresentation.present(.attachments, commerceVisible: billing.commerceVisible)
                     }
                 case .checking:
                     BillingAccessCheckingView(message: "Checking attachment access with Kanban.")

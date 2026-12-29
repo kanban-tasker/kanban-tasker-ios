@@ -63,7 +63,11 @@ final class SubscriptionPresentationCoordinator {
 
     private(set) var request: SubscriptionPresentationRequest?
 
-    func present(_ source: SubscriptionPresentationSource) {
+    func present(_ source: SubscriptionPresentationSource, commerceVisible: Bool) {
+        guard commerceVisible else {
+            reset()
+            return
+        }
         guard request?.source != source else { return }
         request = SubscriptionPresentationRequest(source: source)
     }

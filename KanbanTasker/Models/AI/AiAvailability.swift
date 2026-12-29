@@ -14,8 +14,8 @@ nonisolated struct AiAvailability: Codable, Equatable, Sendable {
 
     var message: String {
         switch reason {
-        case "ai_region_unsupported": "Kora isn't available in your current region. Your boards and existing credits are unchanged."
-        case "ai_region_unverified": "Kora couldn't verify your current region. Your boards and existing credits are unchanged."
+        case "ai_region_unsupported": "Kora isn't available in your current region. Your boards are unchanged."
+        case "ai_region_unverified": "Kora couldn't verify your current region. Your boards are unchanged."
         default: "Kora's regional availability check is temporarily unavailable. Please try again later."
         }
     }

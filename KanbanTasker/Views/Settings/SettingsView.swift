@@ -562,7 +562,7 @@ struct SettingsView: View {
         } header: {
             Text("Danger Zone")
         } footer: {
-            if AppConfiguration.independent {
+            if AppConfiguration.independent || !billing.commerceVisible {
                 Text("Account deletion cannot be undone.")
             } else {
                 Text("Account deletion cannot be undone. App Store subscriptions must still be managed through Apple.")
@@ -1232,6 +1232,7 @@ private struct SettingsRestorePurchasesHelpText: View {
 }
 
 struct AccountDeletionSheet: View {
+    @Environment(BillingStore.self) private var billing
     @Environment(WorkspaceStore.self) private var store
     @Environment(\.dismiss) private var dismiss
 
@@ -1388,7 +1389,7 @@ struct AccountDeletionSheet: View {
             }
         }
 
-        if AppConfiguration.independent {
+        if AppConfiguration.independent || !billing.commerceVisible {
             if summary.billingRequiresExternalSubscriptionManagement || summary.isAppleManagedActiveSubscription
                 || summary.isGooglePlayManagedActiveSubscription {
                 Section("Billing") {

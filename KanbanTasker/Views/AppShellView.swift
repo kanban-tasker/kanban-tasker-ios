@@ -1507,7 +1507,7 @@ private struct WorkspaceAccessGateView: View {
     private var subscriptionActionButtons: some View {
         VStack(spacing: 12) {
             Button {
-                subscriptionPresentation.present(.workspaceGate)
+                subscriptionPresentation.present(.workspaceGate, commerceVisible: billing.commerceVisible)
             } label: {
                 Label("View plans", systemImage: "crown")
                     .font(.headline.weight(.semibold))

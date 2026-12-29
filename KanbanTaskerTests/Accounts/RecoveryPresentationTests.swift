@@ -86,9 +86,9 @@ final class RecoveryPresentationTests: XCTestCase {
     func testSubscriptionCoordinatorKeepsOneStableRequestPerSource() {
         let coordinator = SubscriptionPresentationCoordinator()
 
-        coordinator.present(.attachments)
+        coordinator.present(.attachments, commerceVisible: true)
         let first = coordinator.request
-        coordinator.present(.attachments)
+        coordinator.present(.attachments, commerceVisible: true)
 
         XCTAssertEqual(coordinator.request, first)
 
@@ -99,12 +99,43 @@ final class RecoveryPresentationTests: XCTestCase {
         XCTAssertNil(coordinator.request)
     }
 
+    func testDisabledCommerceSuppressesWorkspaceLimitAndOtherPlanSheets() {
+        let coordinator = SubscriptionPresentationCoordinator()
+        for source in [SubscriptionPresentationSource.workspaceLimit, .attachments, .aiCredits, .workspaceGate, .microsoftTodo] {
+            coordinator.present(source, commerceVisible: false)
+            XCTAssertNil(coordinator.request)
+            coordinator.present(source, commerceVisible: true)
+            XCTAssertEqual(coordinator.request?.source, source)
+            coordinator.present(source, commerceVisible: false)
+            XCTAssertNil(coordinator.request)
+        }
+    }
+
+    func testDisabledCommerceKeepsHistoricalMessagesAndFeedbackWithoutPaidLabels() {
+        let category = UserFeedbackCategory.billingAccount
+        XCTAssertEqual(category.label(commerceVisible: false), "Account")
+        XCTAssertEqual(category.label(commerceVisible: true), "Billing/account")
+        XCTAssertEqual(category.rawValue, "billing_account")
+        let message = AiChatMessage(role: .assistant, content: "Test reply", chargedCredits: 9)
+        var bubble = ChatBubble(message: message, onCopy: { _ in }, onOpenTaskLink: { _ in })
+        XCTAssertNil(bubble.displayedCharge)
+        bubble.commerceVisible = true
+        XCTAssertEqual(bubble.displayedCharge, 9)
+        bubble.commerceVisible = false
+        XCTAssertNil(bubble.displayedCharge)
+        XCTAssertEqual(bubble.message.chargedCredits, 9)
+        for reason in ["ai_region_unsupported", "ai_region_unverified"] {
+            XCTAssertFalse(AiAvailability(available: false, reason: reason, policyVersion: "v1")
+                .message.localizedCaseInsensitiveContains("credits"))
+        }
+    }
+
     func testSubscriptionCoordinatorReplacesARequestFromAnotherSource() {
         let coordinator = SubscriptionPresentationCoordinator()
 
-        coordinator.present(.microsoftTodo)
+        coordinator.present(.microsoftTodo, commerceVisible: true)
         let firstID = coordinator.request?.id
-        coordinator.present(.workspaceLimit)
+        coordinator.present(.workspaceLimit, commerceVisible: true)
 
         XCTAssertEqual(coordinator.request?.source, .workspaceLimit)
         XCTAssertNotEqual(coordinator.request?.id, firstID)
@@ -114,7 +145,7 @@ final class RecoveryPresentationTests: XCTestCase {
         let firstWindow = SubscriptionPresentationCoordinator()
         let secondWindow = SubscriptionPresentationCoordinator()
 
-        firstWindow.present(.microsoftTodo)
+        firstWindow.present(.microsoftTodo, commerceVisible: true)
 
         XCTAssertEqual(firstWindow.request?.source, .microsoftTodo)
         XCTAssertNil(secondWindow.request)

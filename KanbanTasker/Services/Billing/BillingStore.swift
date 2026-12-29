@@ -254,7 +254,8 @@ final class BillingStore {
     var commerceVisible: Bool {
         guard configuration.isEnabled else { return false }
         if AppConfiguration.independent && overview == nil { return false }
-        return !ServerBillingPolicy.unmetered(enabled: overview?.billingEnabled, status: overview?.status?.subscriptionStatus)
+        // A contradictory snapshot cannot advertise a plan. Access is verified separately.
+        return overview?.billingEnabled != false && overview?.status?.subscriptionStatus != "disabled"
     }
 
     var isEnabled: Bool {

@@ -40,6 +40,9 @@ struct ContentView: View {
                 subscriptionPresentation.reset()
             }
         }
+        .onChange(of: billing.commerceVisible) { _, visible in
+            if !visible { subscriptionPresentation.reset() }
+        }
         .onChange(of: store.configuration) {
             subscriptionPresentation.reset()
         }

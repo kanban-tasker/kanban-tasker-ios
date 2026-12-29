@@ -314,6 +314,7 @@ private struct WorkspaceEditorRoute: Identifiable {
 }
 
 private struct WorkspaceManagementContent: View {
+    @Environment(BillingStore.self) private var billing
     @Environment(WorkspaceStore.self) private var store
     @Environment(SubscriptionPresentationCoordinator.self) private var subscriptionPresentation
     @Environment(\.dismiss) private var dismiss
@@ -370,7 +371,9 @@ private struct WorkspaceManagementContent: View {
                         .padding(.horizontal, KTDesign.screenPadding)
                         .padding(.top, 6)
                     } else {
-                        Text("Switch between workspaces without changing your subscription or AI credit balance.")
+                        Text(billing.commerceVisible
+                            ? "Switch between workspaces without changing your subscription or AI credit balance."
+                            : "Choose a workspace to open its boards and tasks.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             .padding(.horizontal, KTDesign.screenPadding)
@@ -642,7 +645,7 @@ private struct WorkspaceManagementContent: View {
                     operationError = issue.message
                 case .workspaceLimit(let message):
                     operationError = message
-                    subscriptionPresentation.present(.workspaceLimit)
+                    subscriptionPresentation.present(.workspaceLimit, commerceVisible: billing.commerceVisible)
                 case .other(let message):
                     operationError = store.discoveryWriteNeedsRefresh(kind: .workspace, id: workspace.id, account: account)
                         ? store.errorMessage : message
@@ -997,7 +1000,9 @@ private struct WorkspacePermanentDeletionView: View {
 
                     impactContent
 
-                    Text("Account, Billing, and required audit records are retained. Feedback previously associated with this workspace is detached from it.")
+                    Text(billing.commerceVisible
+                        ? "Account, Billing, and required audit records are retained. Feedback previously associated with this workspace is detached from it."
+                        : "Account and required audit records are retained. Feedback previously associated with this workspace is detached from it.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
 
