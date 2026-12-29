@@ -1,0 +1,4 @@
+// Independent builds use a dedicated identifier and no Apple purchase authority.
+// Optional per-machine overrides belong in an ignored file.
+#include "Community.xcconfig"
+#include? "Debug.local.xcconfig"

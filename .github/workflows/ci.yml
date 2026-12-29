@@ -1,0 +1,31 @@
+name: Community verification
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apple:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [mac, phone, watch]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Check the sign-in policy
+        if: matrix.suite == 'mac'
+        run: |
+          swiftc KanbanTasker/Services/Authentication/ServerLogin.swift checks/ServerPolicy.swift -o "$RUNNER_TEMP/server-policy"
+          "$RUNNER_TEMP/server-policy"
+      - name: Run isolated Apple tests
+        run: bash checks/community.sh "${{ matrix.suite }}"

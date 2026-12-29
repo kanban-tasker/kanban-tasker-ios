@@ -1,0 +1,26 @@
+# Apple compatibility and upgrades
+
+## Evaluation target
+
+Use Xcode 27 and the simulators in the setup guide. Separate bundle IDs, app groups and keychains keep test installs isolated. Use your own team for device signing.
+
+Test against the API and client revisions selected for the same installation. Record the revision of each component and the migration state before an upgrade. Test new versions first with a disposable copy of the installation. This candidate has no long-term support schedule.
+
+## Keep the same installation
+
+Keep the signing team, bundle IDs, keychain access groups, App Group, provider registrations and redirect settings together across app, watch and widget targets. The self-hosted app keys its saved session by the full API URL, including a trailing slash if present. Changing that spelling can require sign-in again. The managed app retains its own host-based keychain lookup and uses its bundled server outside local development. A saved developer URL cannot redirect a managed release.
+
+For a different server, generate a fresh project with a separate bundle ID, App Group and keychain. Never reuse the same address for unrelated accounts. Test on a separate simulator. Independent OIDC builds share the callback scheme, so keep a single handler on each device.
+
+The independent project uses its own bundle ID for the task and task-drag types. Generate the project before building so the declared types match the Swift code. Test dragging a task between columns after upgrading. The managed app retains its existing type identifiers.
+
+## Rehearse an upgrade
+
+1. Use a test account and a disposable installation of the previous version. Confirm a task and attachment reached the server. Back up the database and attachment storage together. Keep the previous build and a private record of its non-secret settings.
+2. Generate the updated project in a new directory with the same identifiers and capabilities. Restore the reviewed local configuration there. The project helper intentionally omits local overrides. Keep the app and extension build numbers aligned and use a higher build number than the existing installation.
+3. Install over the existing test app without deleting it or resetting the simulator. Check the account, workspace, task and file after a cold launch. Confirm widgets and the paired watch show the correct account. Sign out and check that previous account data disappears from widgets.
+4. If the new app fails, stop rollout. Check the effective API URL, entitlements, bundle IDs and signing team before resetting anything. Test a recovery build from the last known good revision against a copy of the current installation. Confirm server and local storage compatibility before shipping a replacement.
+
+## Regression checks
+
+Use fixtures for missing, disabled, granted and expired Billing. Exercise an account switch and a canceled login. Compare Today and Calendar in two time zones. Check widget navigation and a restored session with a device build. Label simulator and StoreKit fixture results separately from signed-device results.

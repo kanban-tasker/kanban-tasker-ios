@@ -1,0 +1,27 @@
+# Test an Apple client
+
+Use macOS and Xcode 27. [CI](../.github/workflows/ci.yml) runs the Mac, phone and watch suites. The Mac suite includes direct-provider checks. Run these commands from the repository root. Start with an unmodified checkout before adding machine-specific overrides.
+
+```sh
+work=$(mktemp -d)
+swiftc KanbanTasker/Services/Authentication/ServerLogin.swift checks/ServerPolicy.swift -o "$work/server-policy"
+"$work/server-policy"
+bash checks/community.sh
+```
+
+The Swift executable exercises URL and callback policy. The [test script](../checks/community.sh) uses iOS 27 and watchOS 27 simulator runtimes. Select one suite with `mac`, `phone` or `watch`. Set `DEVELOPER_DIR` if Xcode is installed outside `/Applications/Xcode.app/Contents/Developer`. The script creates its temporary workspace below `TMPDIR` or `/tmp`.
+
+The script creates disposable simulators and removes them and its temporary build products after each run. It uses ad-hoc iPhone simulator signing for Keychain access. No development team or publishing credentials are needed.
+
+The default app uses server sign-in. The independent billing test checks server access with billing on and off, rejects conflicting status and confirms that no product, recovery or restore calls reach StoreKit. Store-specific mocks require a second test host. The mac pass runs BillingStoreTests in an isolated unsigned Debug host with the managed compilation condition, a reserved invalid origin and no operator configuration. Never ship that test build. Run `bash checks/community.sh providers` for the macOS provider checks alone. They use generated identifiers and fixture values, check the bundled provider selection and receipt isolation, and never complete a real provider login. Signed-device callback and consent checks still require your own registrations. Use a local Debug override only after checking the default build. Keep overrides outside version control and use separate app containers when changing installations.
+
+## Check the app against your server
+
+1. Sign in and verify the intended workspace opens. Cancel a second sign-in, relaunch, and verify no stale callback changes your account.
+2. Create one all-day and one timed task with a file. Compare Today, Calendar and Boards on phone and tablet. Open the task from a widget. Check the watch after a refresh and inspect the same workspace on Mac.
+3. With server Billing disabled, verify the plan, payment and credit controls stay hidden. With Billing connected, check real plan details, a denied quota operation and recovery after a temporary server outage. Neither configuration should open StoreKit.
+4. Sign out and verify previous account content clears. Check session continuity during an in-place signed upgrade separately. Simulator tests do not establish store upgrade behavior.
+
+For the Compose demo, use `API_BASE_URL = http:/$()/127.0.0.1:51470` in Configs/Debug.local.xcconfig on a simulator running on the Docker host. The sample provider uses loopback and cannot sign in from another device. A physical phone requires a reachable TLS installation with matching callback and issuer settings. No hosted service or operator repository is needed for these checks.
+
+[Configuration](configuration.md) · [Project overview](../README.md)

@@ -1,0 +1,16 @@
+xcuserdata/
+.DS_Store
+DerivedData/
+.build/
+*.local.xcconfig
+*.p12
+*.cer
+*.mobileprovision
+*.p8
+*.key
+*.storekit
+*.xcarchive
+*.ipa
+*.xcresult
+*.local.plist
+Private/

@@ -1,0 +1,22 @@
+API_BASE_URL = https:/$()/boards.example.invalid
+LOCAL_DEV_AUTH_ENABLED = NO
+// Set AUTHENTICATION_MODE = providers and opt into one or more providers locally.
+// Only public native client identifiers belong here. Keep credentials on the server.
+AUTHENTICATION_MODE = oidc
+MICROSOFT_SIGN_IN_ENABLED = NO
+MS_AUTHORITY_URL = https:/$()/login.microsoftonline.com/common
+MS_REDIRECT_URI = msauth.$(PRODUCT_BUNDLE_IDENTIFIER):/$()/auth
+GOOGLE_SIGN_IN_ENABLED = NO
+GOOGLE_REVERSED_CLIENT_ID = $(PRODUCT_BUNDLE_IDENTIFIER).google-disabled
+APPLE_SIGN_IN_ENABLED = NO
+// Keep the server entitlement gate even for unmetered installations.
+BILLING_ENABLED = YES
+BILLING_MODE = appleBackend
+SERVER_SIGN_IN = YES
+APP_GROUP_ID = group.org.example.boards.community
+// Optional public HTTPS pages for this server. Use https:/$()/host/path in xcconfig.
+PRIVACY_URL =
+TERMS_URL =
+SUPPORT_URL =
+
+#include? "Overrides.local.xcconfig"
