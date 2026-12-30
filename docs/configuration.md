@@ -1,33 +1,108 @@
 # Configure your Apple build
 
-## Which file wins?
+## One-time setup in Xcode
 
-All [shared schemes](../KanbanTasker.xcodeproj/xcshareddata/xcschemes/) default to independent settings. A neighboring checkout cannot activate an official build. Set the following in the **project you build**, including when working in a generated copy.
+Use a dedicated checkout for each installation. The shared project reads local configuration files when you build. For a simulator or an already provisioned profile, open `KanbanTasker.xcodeproj` directly. There is no setup script to run.
 
-1. [Community.xcconfig](../Configs/Community.xcconfig) supplies the defaults. `BOARDS_COMMUNITY` is the Swift compilation condition for the independent app and its extensions.
-2. Use the ignored `Configs/Overrides.local.xcconfig` for settings common to this installation.
-3. The selected configuration includes its optional local file. Use `Debug.local.xcconfig`, `PlayLocal.local.xcconfig`, `Staging.local.xcconfig` or `Release.local.xcconfig` in `Configs/`. Development is a template. None of the shared schemes load `Development.local.xcconfig`.
-4. Leave `Configs/Profile.local.xcconfig` absent for an independent installation. It is an ignored, explicit opt-in for a separately provisioned distribution profile and loads last. The independent project generator excludes all local files. Check **Build Settings → Levels** in Xcode if you also set values at target level.
+Create the files below in a plain-text editor, with the exact names shown and no `.txt` extension. Keep them on disk next to the tracked [configuration files](../Configs/). There is no need to add them to a target or edit the shared project. If Xcode was already open, close and reopen the project.
 
-The Xcode project applies one configuration to the app, watch, widgets and tests. Inspect the Archive column before using **Product → Archive**.
+### Connect a simulator to your own server
 
-| Scheme | Run | Archive |
-| --- | --- | --- |
-| KanbanTasker | Debug | Release |
-| KanbanTasker Play Local | PlayLocal | PlayLocal |
-| KanbanTasker Staging | Staging | Staging |
-| KanbanTaskerWatch | Debug | Release |
+1. Set up the [OIDC server and callback](#oidc-by-default). Leave `Configs/Profile.local.xcconfig` absent.
+2. For a single server across all schemes, create `Configs/Overrides.local.xcconfig` in the checkout you build. Replace the example host with your API host.
 
-Keep a private backup of your non-secret configuration and record the matching source revision. Restore it into a clean checkout before a release. Signing identities, private keys and server credentials belong in separate protected storage. Avoid loading a private profile in a checkout that runs unreviewed changes.
+   ```xcconfig
+   API_BASE_URL = https:/$()/boards.example.org
+   AUTHENTICATION_MODE = oidc
+   ```
 
-```xcconfig
-API_BASE_URL = https:/$()/boards.example.org
-AUTHENTICATION_MODE = oidc
+3. To use a different server just for Staging, create `Configs/Staging.local.xcconfig`.
+
+   ```xcconfig
+   API_BASE_URL = https:/$()/staging.boards.example.org
+   ```
+
+4. Select **KanbanTasker Staging**, choose a disposable iPhone simulator and use **Product → Run**. Check the host before signing in. Choose **Continue with single sign-on**. For the shared server, switch to **KanbanTasker** and use a separate simulator.
+
+Use a bare origin without credentials, path, query or fragment. In an xcconfig, `/$()/` expands to `//` without starting a comment. The sample above resolves to `https://staging.boards.example.org` for Staging. The repository default `boards.example.invalid` is intentionally unreachable. For the [local demo](../README.md#run-on-a-simulator), put `API_BASE_URL = http:/$()/127.0.0.1:51470` in `Configs/Debug.local.xcconfig` on the Mac running the server. Use HTTPS on devices.
+
+For your own signed installation, [assign your bundle namespace and capabilities](#use-your-own-native-registrations) before configuring the resulting project. A change to just the bundle ID leaves the App Group, task types and extensions out of sync.
+
+### Use a private distribution profile
+
+This path is for a team that already maintains a complete, provisioned profile. A self-hosted fork can keep using the independent settings above, including when it uses direct providers. Keep the private profile and its matching metadata and entitlements outside the source checkout. Review the project and the profile before building under a signing account.
+
+For example, place the source and profile in sibling directories. The names here are illustrative.
+
+```text
+Projects/
+  AppleClient/
+    KanbanTasker.xcodeproj
+    Configs/Profile.local.xcconfig
+  AppleSettings/
+    Distribution.xcconfig
 ```
 
-Use your API origin without credentials, path, query or fragment. The default `boards.example.invalid` is intentionally unreachable. Use HTTPS on devices. For a simulator running on the Compose host, set `API_BASE_URL = http:/$()/127.0.0.1:51470` in the Debug override. Keep the `/$()/` syntax in xcconfig files to prevent a double slash starting a comment. The resulting URL uses normal slashes.
+In the trusted checkout, create only `AppleClient/Configs/Profile.local.xcconfig`. Use the pointer supplied with the profile. For a managed profile in the example layout, the pointer can look like this.
 
-### App settings
+```xcconfig
+KT_PROFILE_REQUIREMENT = KT_REQUIRE_MANAGED
+#include "../../AppleSettings/Distribution.xcconfig"
+```
+
+The include resolves from `Configs/`. Project-relative build settings such as `KT_APP_INFO` and `KT_ENTITLEMENTS_ROOT` resolve from `AppleClient/` when used for the plist and entitlements. Follow the profile's instructions for any additional path variables. The private file must set `KT_BUILD_PROFILE` to `KT_NATIVE_MANAGED` and supply the matching identity, provider and catalog settings for the selected configuration. The pointer alone cannot provision an app.
+
+Keep the inner include mandatory. If it breaks, restore the approved file and path. Do not remove the guard to get past a compiler error. Removing the entire ignored pointer returns the checkout to the independent defaults and any remaining local overrides. A sibling directory by itself has no effect.
+
+## Which file wins?
+
+The project reads these files in order. For the same unqualified setting, the last assignment in the include chain wins.
+
+| Order | Location | Scope |
+| --- | --- | --- |
+| 1 | [Configs/Community.xcconfig](../Configs/Community.xcconfig) | Tracked independent defaults |
+| 2 | `Configs/Overrides.local.xcconfig` | Optional settings for all configurations |
+| 3 | `Configs/Debug.local.xcconfig`, `PlayLocal.local.xcconfig`, `Staging.local.xcconfig` or `Release.local.xcconfig` | Optional file matching the selected configuration in `Configs/` |
+| 4 | `Configs/Profile.local.xcconfig` | Optional explicit private profile, loaded last |
+
+The shared schemes use **Debug** for normal development. None reads `Development.local.xcconfig`. If an environment-specific file is missing, shared values still apply. A scheme name alone does not guarantee a particular API host. A target-level setting or a conditional assignment can affect the final value.
+
+### Select a scheme
+
+Choose a [shared scheme](../KanbanTasker.xcodeproj/xcshareddata/xcschemes/) in the toolbar. In **Product → Scheme → Edit Scheme**, check the build configuration for the action you intend to use.
+
+| Scheme | Run and Test | Archive | Intended use |
+| --- | --- | --- | --- |
+| KanbanTasker | Debug | Release | Normal app development and the Release archive |
+| KanbanTasker Play Local | PlayLocal | PlayLocal | A separate local test configuration |
+| KanbanTasker Staging | Staging | Staging | Staging checks |
+| KanbanTaskerWatch | Debug | Release | Watch development and tests |
+
+Use **KanbanTasker** for an app archive that includes the watch and widgets. Use a separate simulator when two configurations share a bundle ID. Installing one over another can replace the app and reuse its saved data.
+
+### Check the effective settings
+
+1. Select the project in Xcode, then each applicable target. In **Build Settings → All → Levels**, expand the selected configuration and inspect the resolved column. Check `API_BASE_URL`, `PRODUCT_BUNDLE_IDENTIFIER`, `DEVELOPMENT_TEAM`, `INFOPLIST_FILE` and `CODE_SIGN_ENTITLEMENTS`. Check the group and callback schemes against the app, watch and both widgets. Test targets also need distinct identifiers.
+2. In **Active Compilation Conditions**, independent builds show `BOARDS_COMMUNITY` and `KT_REQUIRE_INDEPENDENT`. A provisioned managed build shows `KT_NATIVE_MANAGED` and `KT_REQUIRE_MANAGED`. Debug and PlayLocal include `DEBUG`, Staging includes `DEBUG STAGING`, and Release has neither debug flag.
+3. Rebuild after changing an override. Inspect the built app's `Info.plist` for the expanded API origin and the chosen sign-in settings. Before distributing, verify the identifiers and signed capabilities in the archive against the [previous installation](../COMPATIBILITY.md). Stop if any target points to a different installation.
+
+### Keep local settings out of upstream changes
+
+The [ignore rules](../.gitignore) cover `*.local.xcconfig` and `Private/`. The independent project generator omits local overrides, so recreate them in the generated project. Back up non-secret settings privately with the matching source revision.
+
+Before committing from a fork, review the changes in Xcode's Source Control navigator and inspect the staged diff. Keep personal settings out of the shared schemes, the project and tracked xcconfig files. Ignore rules cannot protect a file that is already tracked or force-added.
+
+If you use Git in Terminal, these optional checks run from the repository root.
+
+```sh
+git check-ignore -v Configs/Overrides.local.xcconfig Configs/Staging.local.xcconfig Configs/Profile.local.xcconfig
+git ls-files -- '*.local.xcconfig' 'Private/**'
+git diff --cached --name-only
+```
+
+The first command should report the ignore rule for each path. The second should print nothing. Review every staged path from the third command. If a local file is staged, unstage it before committing. Keep signing keys, server secrets and account credentials out of every client setting, including ignored files. Values compiled into the app are readable by its users.
+
+## App settings
 
 These names are build settings. The [Info.plist template](../Configs/Info.plist) passes values to the app. Anyone with the app can read them. Keep provider secrets, server credentials, private keys and signing files out of these settings.
 
@@ -50,7 +125,7 @@ These names are build settings. The [Info.plist template](../Configs/Info.plist)
 
 The project derives its identities from `KT_APP_ID`, `KT_TEST_ID`, `KT_APP_SCHEME`, `KT_APP_INFO` and `KT_ENTITLEMENTS_ROOT`. Keep those defaults in an independent checkout. Use the [project generator](#use-your-own-native-registrations) to set the bundle namespace, group, task types and entitlements together. `KT_TEAM_ID` is empty by default. For a provisioned independent build, choose your team on each applicable target in **Signing & Capabilities** or set `KT_TEAM_ID` in the ignored overrides file. Confirm the signed entitlements match the capabilities registered for each identifier.
 
-`KT_BUILD_PROFILE` and `KT_PROFILE_REQUIREMENT` select matching Swift compilation conditions. Leave them unchanged. They separate installation and purchase authority from provider choice and server Billing status. A missing required profile or a conflicting compilation condition stops the build. Restore the matching profile or return to a clean independent checkout.
+`KT_BUILD_PROFILE` and `KT_PROFILE_REQUIREMENT` select matching Swift compilation conditions. Leave them unchanged for independent builds. They separate installation and purchase authority from provider choice and server Billing status. A missing required profile or a conflicting compilation condition stops the build. Restore the matching profile or return to a clean independent checkout.
 
 Keep `PRODUCT_BUNDLE_IDENTIFIER` unique per target. `MARKETING_VERSION` is the displayed release version and `CURRENT_PROJECT_VERSION` is the build number. Keep both consistent across the app, watch and widget targets that ship together. Xcode supplies `PRODUCT_NAME`, `EXECUTABLE_NAME`, `DEVELOPMENT_LANGUAGE` and `PRODUCT_BUNDLE_PACKAGE_TYPE` from the product and target. These are bundle metadata, separate from the server settings.
 
