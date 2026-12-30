@@ -14,7 +14,7 @@ The runner creates a temporary iPhone simulator, runs the app tests with fixture
 
 ## Run on a simulator
 
-Open the shared project directly in Xcode. The [one-time setup guide](docs/configuration.md#one-time-setup-in-xcode) covers self-hosted servers and separately provisioned profiles. Check [which scheme and settings apply](docs/configuration.md#which-file-wins) before installing over an existing app.
+Open the shared project directly in Xcode. Choose the [deployment and sign-in method](docs/configuration.md#pick-a-deployment-and-sign-in-method), then follow the [one-time setup guide](docs/configuration.md#one-time-setup-in-xcode). Teams can [link a separate configuration repository](docs/configuration.md#keep-settings-in-a-separate-configuration-repository). Check [which scheme and settings apply](docs/configuration.md#which-file-wins) before installing over an existing app.
 
 1. Start a Kanban API with OpenID Connect enabled. For the local demo, follow **Container quick start** in the `kanban-tasker` repository on the same Mac. Wait for `http://127.0.0.1:51470/health/ready` to return HTTP 200.
 2. In the Apple checkout, create the Git-ignored file `Configs/Debug.local.xcconfig`. For the local demo use this line.

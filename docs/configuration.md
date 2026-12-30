@@ -1,5 +1,17 @@
 # Configure your Apple build
 
+## Pick a deployment and sign-in method
+
+Choose the installation profile on the **API server**. Use the matching sign-in settings in Xcode. Changing the build configuration from Debug to Staging selects a set of client settings. It does not change the server's installation profile.
+
+| Server profile | Sign-in on iPhone, iPad and Mac | Access and purchases |
+| --- | --- | --- |
+| `SelfHosted` | Choose [browser-based OpenID Connect](#oidc-by-default) or [direct Microsoft, Google and Apple sign-in](#use-your-own-native-registrations). Enable any supported subset of the direct providers. | The server checks membership and workspace access. The app hides subscription and purchase controls. |
+| `SelfHostedWithBilling` | The same two choices as `SelfHosted`. Adding Billing does not require a different login. | The app shows server plan information and honors server permissions. Manage payments through your service. Independent builds have no StoreKit purchase or restore flow. |
+| `Managed` | The [provisioned distribution profile](#use-a-private-distribution-profile) uses native Microsoft and Apple sign-in, plus Google when enabled. The standard production profile enables all three. | The managed app uses the configured StoreKit catalog and verifies access with its backend. |
+
+The watch and widgets receive agenda data from the signed-in app. They have no separate sign-in screen. Local development authentication stays disabled. Independent builds use their own server and registrations. Changing a provider flag cannot turn a fork into a managed installation.
+
 ## One-time setup in Xcode
 
 Use a dedicated checkout for each installation. The shared project reads local configuration files when you build. For a simulator or an already provisioned profile, open `KanbanTasker.xcodeproj` directly. There is no setup script to run.
@@ -28,11 +40,34 @@ Use a bare origin without credentials, path, query or fragment. In an xcconfig, 
 
 For your own signed installation, [assign your bundle namespace and capabilities](#use-your-own-native-registrations) before configuring the resulting project. A change to just the bundle ID leaves the App Group, task types and extensions out of sync.
 
+### Keep settings in a separate configuration repository
+
+For a team or a second Mac, keep reusable, non-secret settings in a configuration repository with restricted access. Clone the app and configuration repositories side by side. The following layout uses example directory names.
+
+```text
+Projects/
+  AppleClient/
+    KanbanTasker.xcodeproj
+    Configs/
+  AppleSettings/
+    SelfHosted.xcconfig
+```
+
+For either self-hosted profile, put the common settings from step 2 above in `AppleSettings/SelfHosted.xcconfig`. In the app checkout, use this single line in `AppleClient/Configs/Overrides.local.xcconfig` in place of those settings.
+
+```xcconfig
+#include "../../AppleSettings/SelfHosted.xcconfig"
+```
+
+Leave `Profile.local.xcconfig` absent. An optional `Staging.local.xcconfig` still takes precedence over the common settings. For direct sign-in, put your [public provider settings](#use-your-own-native-registrations) in the external file and place the include in the project you actually build. Recalculate the relative path if the generated project lives deeper in the directory tree.
+
+Set up the include once per checkout. Record the compatible app and configuration revisions together, then use Xcode normally. To recover on another Mac, restore those revisions and recreate the ignored include. Restore signing access separately. Never put private keys, client secrets or session tokens in either repository.
+
 ### Use a private distribution profile
 
 This path is for a team that already maintains a complete, provisioned profile. A self-hosted fork can keep using the independent settings above, including when it uses direct providers. Keep the private profile and its matching metadata and entitlements outside the source checkout. Review the project and the profile before building under a signing account.
 
-For example, place the source and profile in sibling directories. The names here are illustrative.
+A managed team can use the same sibling layout with its approved distribution file in the configuration repository.
 
 ```text
 Projects/
@@ -43,7 +78,7 @@ Projects/
     Distribution.xcconfig
 ```
 
-In the trusted checkout, create only `AppleClient/Configs/Profile.local.xcconfig`. Use the pointer supplied with the profile. For a managed profile in the example layout, the pointer can look like this.
+In a dedicated checkout without competing overrides, create `AppleClient/Configs/Profile.local.xcconfig` once using the template from your configuration repository. For the layout above, a pointer can look like this.
 
 ```xcconfig
 KT_PROFILE_REQUIREMENT = KT_REQUIRE_MANAGED
@@ -151,7 +186,9 @@ Use one application bundle per installation. Sign-in and Billing are separate de
 
 ### OIDC by default
 
-Set the server's `Authentication__Mode=Oidc` and register `https://boards.example.org/signin-oidc` with your identity provider, replacing the origin with the API origin. The app opens `/signin/native` in a browser. The server returns a short-lived ticket using `boards-apple://auth/callback` on both iOS and macOS. Keep the callback scheme and server allowlist aligned. No native provider registration is needed. The fixed callback is shared by independent builds, so only install one such build per device.
+Use `AUTHENTICATION_MODE = oidc` in Xcode. The app presents one **Continue with single sign-on** button. The local server example uses Keycloak. You can instead use another compatible OpenID Connect issuer. If the issuer offers several upstream providers, users choose among them on the issuer's page. Keep direct provider flags disabled in this mode.
+
+On the server, set `Authentication__Mode=Oidc`, configure the issuer, web client, origins and user allowlist, and register `https://boards.example.org/signin-oidc` with your identity provider, replacing the origin with the API origin. The app opens `/signin/native` in a browser. The server returns a short-lived ticket using `boards-apple://auth/callback` on both iOS and macOS. The issuer redirects to the API, and the API returns control to the app. Keep the callback scheme and server allowlist aligned. The user also needs access under the server’s email and workspace policies. No native provider registration is needed. The fixed callback is shared by independent builds, so only install one such build per device.
 
 ### Use your own native registrations
 
@@ -163,7 +200,7 @@ python3 checks/independent-project.py org.yourcompany.boards Private/MyBoards
 
 For **direct providers** choose the following procedure instead. Generate each project in a fresh directory.
 
-1. Set `Authentication__Mode=Providers` on your server, configure the chosen providers there, and keep OAuth secrets, Apple signing keys and client secrets on the server.
+1. Set `Authentication__Mode=Providers` on your server, omit the OIDC authority and enable at least one matching provider below. Direct sign-in runs without Keycloak. Keep provider secrets on the server. Use the same enabled providers in the client.
 2. Run the following command from this checkout with Python 3.9+ and Git. Use your own lowercase reverse-DNS bundle ID with at least three components. The sample `org.example` namespace and official identifiers are reserved. Include `--apple` only for Sign in with Apple. The helper copies tracked app sources into a new ignored directory and assigns the app, watch, widgets and App Group their own identifiers. It never copies local overrides or changes the source project. Regenerate into a new directory after source changes.
 
         python3 checks/independent-project.py org.yourcompany.boards Private/MyBoards --apple
@@ -187,13 +224,13 @@ For **direct providers** choose the following procedure instead. Generate each p
 
 4. Check the callback and audience for each enabled provider.
 
-| Provider | Registration and exchange |
-| --- | --- |
-| Microsoft | Register the native client for your bundle with `msauth.org.yourcompany.boards://auth`, using your bundle ID. The app derives that redirect from its bundle. Grant delegated access to your API scope. The app uses its own MSAL keychain group and sends the API access token to `/api/v1/auth/microsoft/exchange`. |
-| Google | Register the native client with your bundle. The reversed native client ID is the URL scheme, here `com.googleusercontent.apps.123-app`. Configure the separate web client ID as the server audience and allow the native client ID in the server's authorized parties. The app exchanges a challenge and authorization code at `/api/v1/auth/google/challenge` and `/api/v1/auth/google/exchange`. |
-| Apple | Enable Sign in with Apple on the App ID and sign with a matching profile. Configure the server's Apple bundle ID to match. The native sheet returns a credential and nonce for `/api/v1/auth/apple/native`. This path needs no browser return URL. |
+| Provider | API settings | Apple client and exchange |
+| --- | --- | --- |
+| Microsoft | Set `Authentication__Microsoft__Enabled=true` and configure the API's tenant, application ID and delegated audience. | Register the native client for your bundle with `msauth.org.yourcompany.boards://auth`, using your bundle ID. The app derives that redirect from its bundle. Grant delegated access to your API scope. The app uses its own MSAL keychain group and sends the API access token to `/api/v1/auth/microsoft/exchange`. |
+| Google | Set `Authentication__Google__Enabled=true`. Under `Authentication__Google`, configure `ServerClientId`, `ServerClientSecret` and `AllowedAuthorizedPartyClientIds` on the API. The Apple app uses an authorization code, so the server needs the web client secret. | Register the native client with your bundle. The reversed native client ID is the URL scheme, here `com.googleusercontent.apps.123-app`. Configure the separate web client ID as the server audience and allow the native client ID in the server's authorized parties. The app exchanges a challenge and authorization code at `/api/v1/auth/google/challenge` and `/api/v1/auth/google/exchange`. |
+| Apple | Set `Authentication__AppleSignIn__Enabled=true`. Configure the team, Services ID, signing key, matching native bundle ID, HTTPS callback and exact allowed return URLs required by the server. | Enable Sign in with Apple on the App ID and sign with a matching profile. The app sends the native credential and nonce to `/api/v1/auth/apple/native`. The native sheet does not use the web callback. |
 
-Provider mode requires at least one valid registration. A missing or inconsistent registration shows a setup error. The separate build identity prevents enabling hosted purchases by selecting a sign-in provider or changing the legacy `SERVER_SIGN_IN` setting. Provider linking and the hosted Microsoft To Do integration remain outside the independent client.
+See the `kanban-tasker` server repository’s **Installation profiles** guide for the complete server settings and required credentials. Provider mode requires at least one valid registration. A missing or inconsistent registration shows a setup error. The separate build identity prevents enabling hosted purchases by selecting a sign-in provider or changing the legacy `SERVER_SIGN_IN` setting. Provider linking and the hosted Microsoft To Do integration remain outside the independent client.
 
 ## Test-only environment variables
 
