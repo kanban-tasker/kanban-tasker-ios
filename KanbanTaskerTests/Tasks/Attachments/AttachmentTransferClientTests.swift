@@ -43,6 +43,19 @@ final class AttachmentTransferClientTests: XCTestCase {
         XCTAssertEqual(AttachmentURLProtocol.requests.count, 1)
     }
 
+    func testBlockCountValidatesAzureLimitBeforeAllocatingDescriptors() throws {
+        let block: Int64 = 8 * 1024 * 1024
+        XCTAssertEqual(try AttachmentTransferClient.blockCount(sizeBytes: 0, blockSizeBytes: block), 0)
+        XCTAssertEqual(try AttachmentTransferClient.blockCount(sizeBytes: block + 1, blockSizeBytes: block), 2)
+        XCTAssertEqual(try AttachmentTransferClient.blockCount(sizeBytes: 50_000 * block, blockSizeBytes: block), 50_000)
+        XCTAssertThrowsError(try AttachmentTransferClient.blockCount(sizeBytes: 50_000 * block + 1, blockSizeBytes: block)) {
+            XCTAssertEqual(($0 as? URLError)?.code, .dataLengthExceedsMaximum)
+        }
+        XCTAssertThrowsError(try AttachmentTransferClient.blockCount(sizeBytes: .max, blockSizeBytes: block))
+        XCTAssertThrowsError(try AttachmentTransferClient.blockCount(sizeBytes: -1, blockSizeBytes: block))
+        XCTAssertThrowsError(try AttachmentTransferClient.blockCount(sizeBytes: 1, blockSizeBytes: 0))
+    }
+
     func testBlockUploadUsesDeterministicBlockIdsAndOrderedCommitList() async throws {
         var commitBody = ""
         AttachmentURLProtocol.requestHandler = { request in
