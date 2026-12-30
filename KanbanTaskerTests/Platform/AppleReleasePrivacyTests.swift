@@ -48,6 +48,24 @@ final class AppleReleasePrivacyTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testCompiledProfileMatchesWidgetGroupAndPurchaseAuthority() throws {
+        let identifier = try XCTUnwrap(Bundle.main.bundleIdentifier)
+        #if KT_REQUIRE_INDEPENDENT && BOARDS_COMMUNITY
+        XCTAssertTrue(AppConfiguration.independent)
+        XCTAssertEqual(WidgetAgendaSnapshot.appGroupIdentifier, "group." + identifier)
+        XCTAssertTrue(AppConfiguration.current.billing.productIds.isEmpty)
+        #elseif KT_REQUIRE_MANAGED && KT_NATIVE_MANAGED
+        XCTAssertFalse(AppConfiguration.independent)
+        XCTAssertEqual(WidgetAgendaSnapshot.appGroupIdentifier, "group." + identifier)
+        XCTAssertFalse(AppConfiguration.bundledLocalDevAuthEnabled)
+        XCTAssertTrue(AppConfiguration.current.billing.isEnabled)
+        XCTAssertEqual(AppConfiguration.current.billing.mode, .appleBackend)
+        XCTAssertFalse(AppConfiguration.current.billing.subscriptionProductIds.isEmpty)
+        #endif
+        XCTAssertFalse(identifier.isEmpty)
+    }
+
     func testTaskTransferTypesMatchThisInstallation() throws {
         let declarations = try XCTUnwrap(Bundle.main.infoDictionary?["UTExportedTypeDeclarations"] as? [[String: Any]])
         let exported = Set(declarations.compactMap { ($0["UTTypeIdentifier"] as? String)?.lowercased() })

@@ -2,3 +2,4 @@
 // Optional per-machine overrides belong in an ignored file.
 #include "Community.xcconfig"
 #include? "Release.local.xcconfig"
+#include? "Profile.local.xcconfig"

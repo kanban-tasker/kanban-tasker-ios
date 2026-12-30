@@ -2,11 +2,23 @@
 
 ## Which file wins?
 
-All [shared schemes](../KanbanTasker.xcodeproj/xcshareddata/xcschemes/) in this checkout use independent settings. The scheme name alone never selects an official service. Set the following in the **project you build**, including when working in a generated copy.
+All [shared schemes](../KanbanTasker.xcodeproj/xcshareddata/xcschemes/) default to independent settings. A neighboring checkout cannot activate an official build. Set the following in the **project you build**, including when working in a generated copy.
 
 1. [Community.xcconfig](../Configs/Community.xcconfig) supplies the defaults. `BOARDS_COMMUNITY` is the Swift compilation condition for the independent app and its extensions.
 2. Use the ignored `Configs/Overrides.local.xcconfig` for settings common to this installation.
-3. The selected app configuration includes its optional local file last. Use `Debug.local.xcconfig`, `PlayLocal.local.xcconfig`, `Staging.local.xcconfig` or `Release.local.xcconfig` in `Configs/`. The standard scheme uses Debug for Run and Release for Archive. The project contains a Development template, but none of the checked-in configurations load `Development.local.xcconfig`. Check the resolved target build settings in Xcode if you also set values there.
+3. The selected configuration includes its optional local file. Use `Debug.local.xcconfig`, `PlayLocal.local.xcconfig`, `Staging.local.xcconfig` or `Release.local.xcconfig` in `Configs/`. Development is a template. None of the shared schemes load `Development.local.xcconfig`.
+4. Leave `Configs/Profile.local.xcconfig` absent for an independent installation. It is an ignored, explicit opt-in for a separately provisioned distribution profile and loads last. The independent project generator excludes all local files. Check **Build Settings → Levels** in Xcode if you also set values at target level.
+
+The Xcode project applies one configuration to the app, watch, widgets and tests. Inspect the Archive column before using **Product → Archive**.
+
+| Scheme | Run | Archive |
+| --- | --- | --- |
+| KanbanTasker | Debug | Release |
+| KanbanTasker Play Local | PlayLocal | PlayLocal |
+| KanbanTasker Staging | Staging | Staging |
+| KanbanTaskerWatch | Debug | Release |
+
+Keep a private backup of your non-secret configuration and record the matching source revision. Restore it into a clean checkout before a release. Signing identities, private keys and server credentials belong in separate protected storage. Avoid loading a private profile in a checkout that runs unreviewed changes.
 
 ```xcconfig
 API_BASE_URL = https:/$()/boards.example.org
@@ -35,6 +47,10 @@ These names are build settings. The [Info.plist template](../Configs/Info.plist)
 | `BILLING_ENTITLEMENT_ID`, `BILLING_PRODUCT_IDS`, `BILLING_SUBSCRIPTION_PRODUCT_IDS`, `BILLING_CREDIT_PRODUCT_IDS` | Official StoreKit catalog fields. Leave unset. These fields cannot activate independent purchases. |
 
 ### Target identity and version
+
+The project derives its identities from `KT_APP_ID`, `KT_TEST_ID`, `KT_APP_SCHEME`, `KT_APP_INFO` and `KT_ENTITLEMENTS_ROOT`. Keep those defaults in an independent checkout. Use the [project generator](#use-your-own-native-registrations) to set the bundle namespace, group, task types and entitlements together. `KT_TEAM_ID` is empty by default. For a provisioned independent build, choose your team on each applicable target in **Signing & Capabilities** or set `KT_TEAM_ID` in the ignored overrides file. Confirm the signed entitlements match the capabilities registered for each identifier.
+
+`KT_BUILD_PROFILE` and `KT_PROFILE_REQUIREMENT` select matching Swift compilation conditions. Leave them unchanged. They separate installation and purchase authority from provider choice and server Billing status. A missing required profile or a conflicting compilation condition stops the build. Restore the matching profile or return to a clean independent checkout.
 
 Keep `PRODUCT_BUNDLE_IDENTIFIER` unique per target. `MARKETING_VERSION` is the displayed release version and `CURRENT_PROJECT_VERSION` is the build number. Keep both consistent across the app, watch and widget targets that ship together. Xcode supplies `PRODUCT_NAME`, `EXECUTABLE_NAME`, `DEVELOPMENT_LANGUAGE` and `PRODUCT_BUNDLE_PACKAGE_TYPE` from the product and target. These are bundle metadata, separate from the server settings.
 

@@ -2,3 +2,4 @@
 // Optional per-machine overrides belong in an ignored file.
 #include "Community.xcconfig"
 #include? "PlayLocal.local.xcconfig"
+#include? "Profile.local.xcconfig"
