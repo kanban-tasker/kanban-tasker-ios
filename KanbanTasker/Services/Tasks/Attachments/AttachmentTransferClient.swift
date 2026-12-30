@@ -121,7 +121,7 @@ actor AttachmentTransferClient {
         let url = try Self.urlByAddingQueryItems([URLQueryItem(name: "comp", value: "blocklist")], to: uploadURL)
         var request = URLRequest(url: url)
         request.httpMethod = "PUT"
-        Self.applyRequiredHeaders(uploadSession.requiredHeaders, to: &request)
+        Self.applyBlockHeaders(uploadSession.requiredHeaders, to: &request)
         request.setValue("application/xml", forHTTPHeaderField: "Content-Type")
         request.setValue(contentType, forHTTPHeaderField: "x-ms-blob-content-type")
         let commitRequest = request
@@ -155,7 +155,7 @@ actor AttachmentTransferClient {
         )
         var request = URLRequest(url: url)
         request.httpMethod = "PUT"
-        Self.applyRequiredHeaders(uploadSession.requiredHeaders, to: &request)
+        Self.applyBlockHeaders(uploadSession.requiredHeaders, to: &request)
         request.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
         let blockRequest = request
 
@@ -190,8 +190,12 @@ actor AttachmentTransferClient {
         return try handle.read(upToCount: byteCount) ?? Data()
     }
 
-    private static func applyRequiredHeaders(_ headers: [String: String]?, to request: inout URLRequest) {
+    private static func applyBlockHeaders(_ headers: [String: String]?, to request: inout URLRequest) {
         for (name, value) in headers ?? [:] {
+            // x-ms-blob-type selects Put Blob. Sending it with a block list can
+            // store the XML itself instead of committing the uploaded blocks.
+            if name.caseInsensitiveCompare("x-ms-blob-type") == .orderedSame ||
+                name.caseInsensitiveCompare("Content-Type") == .orderedSame { continue }
             request.setValue(value, forHTTPHeaderField: name)
         }
     }

@@ -63,6 +63,14 @@ final class AttachmentTransferClientTests: XCTestCase {
             let query = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedQuery)
             XCTAssertTrue(query.hasPrefix(signedQuery + "&comp="))
             XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+            XCTAssertNil(request.value(forHTTPHeaderField: "x-ms-blob-type"))
+            XCTAssertEqual(request.value(forHTTPHeaderField: "x-ms-version"), "2023-11-03")
+            if query.hasSuffix("&comp=blocklist") {
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "application/xml")
+                XCTAssertEqual(request.value(forHTTPHeaderField: "x-ms-blob-content-type"), "text/plain")
+            } else {
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "application/octet-stream")
+            }
             return HTTPURLResponse(url: url, statusCode: 201, httpVersion: nil, headerFields: nil)!
         }
         let source = try makeSource(contents: Data("abc".utf8), contentType: "text/plain")
@@ -70,7 +78,8 @@ final class AttachmentTransferClientTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: fileURL) }
         let session = makeUploadSession(
             uploadUrl: URL(string: "https://storage.example.test/container/blob?\(signedQuery)")!,
-            transferMode: "block", blockSizeBytes: 2, blockUploadConcurrency: 1
+            transferMode: "block", blockSizeBytes: 2, blockUploadConcurrency: 1,
+            requiredHeaders: ["X-Ms-Blob-Type": "BlockBlob", "Content-Type": "text/plain", "x-ms-version": "2023-11-03"]
         )
         _ = try await AttachmentTransferClient(session: makeSession()).upload(source: source, session: session) { _ in }
         XCTAssertEqual(AttachmentURLProtocol.requests.count, 3)
