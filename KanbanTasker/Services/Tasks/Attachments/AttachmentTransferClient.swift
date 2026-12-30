@@ -226,7 +226,16 @@ actor AttachmentTransferClient {
         guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
             throw AttachmentTransferError.invalidUploadURL
         }
-        components.queryItems = (components.queryItems ?? []) + items
+        // Decoding and rebuilding a signed query can turn %2B into "+", which
+        // Azure interprets as a space. Encode only the new block parameters.
+        var parameters = URLComponents()
+        parameters.queryItems = items
+        guard let suffix = parameters.percentEncodedQuery else {
+            throw AttachmentTransferError.invalidUploadURL
+        }
+        let original = components.percentEncodedQuery ?? ""
+        components.percentEncodedQuery = (original.isEmpty ? "" : original + "&")
+            + suffix.replacingOccurrences(of: "+", with: "%2B")
         guard let result = components.url else {
             throw AttachmentTransferError.invalidUploadURL
         }
