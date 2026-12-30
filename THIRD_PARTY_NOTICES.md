@@ -1,5 +1,7 @@
 # Third-party notices
 
+Official Kanban Tasker icons and logos are covered separately in ARTWORK.md in the source repository. You may use them for private builds and contributions. Use your own name and artwork for an independent release or hosted service.
+
 The [MIT license](LICENSE.txt) covers original project code. Third-party software, fonts, icons and brands retain their respective terms. Use distinct branding for independent releases.
 
 Package references follow the revisions pinned by Xcode. Keep notices for embedded SDKs with archives. Verify app, extensions and watch targets separately. Platform frameworks and system symbols have their own terms.
