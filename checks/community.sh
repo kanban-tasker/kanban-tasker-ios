@@ -41,7 +41,7 @@ mock_store() (
   shift
   python3 checks/independent-project.py org.fixture.store "$host"
   cd "$host"
-  sed -i '' 's/BOARDS_COMMUNITY //g' KanbanTasker.xcodeproj/project.pbxproj
+  echo "KT_BUILD_PROFILE = KT_MOCK_STORE" > Configs/Debug.local.xcconfig
   xcodebuild "${args[@]}" -scheme KanbanTasker -derivedDataPath "$host-build" SERVER_SIGN_IN=NO "$@" test
 )
 mac() {

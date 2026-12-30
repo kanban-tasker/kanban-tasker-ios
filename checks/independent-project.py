@@ -18,7 +18,9 @@ def prepare(bundle_id, output, apple):
             or bundle_id.startswith(("johnsontech.", "com.johnsontech.", "org.example."))):
         raise ValueError("Supply your own lowercase reverse-DNS app identifier.")
     project = SOURCE / "KanbanTasker.xcodeproj/project.pbxproj"
-    if "BOARDS_COMMUNITY" not in project.read_text() or PLACEHOLDER not in project.read_text():
+    defaults = (SOURCE / "Configs/Community.xcconfig").read_text()
+    if ("KT_BUILD_PROFILE = BOARDS_COMMUNITY" not in defaults or PLACEHOLDER not in defaults
+            or "$(KT_BUILD_PROFILE)" not in project.read_text()):
         raise ValueError("Run in an unmodified community project.")
     # Only tracked sources, never DerivedData, developer overrides or signing material.
     tracked = subprocess.check_output(["git", "ls-files", "-z", "--", *TREES], cwd=SOURCE)
