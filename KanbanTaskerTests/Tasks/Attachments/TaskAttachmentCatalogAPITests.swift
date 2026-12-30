@@ -5,6 +5,23 @@ import XCTest
 final class TaskAttachmentCatalogAPITests: XCTestCase {
     override func tearDown() { URLProtocolMock.requestHandler = nil; super.tearDown() }
 
+    func testSingleUploadSupportsLargeIndependentServerThresholds() async throws {
+        let recorder = AttachmentRequestRecorder()
+        install(recorder, body: """
+        {
+          "attachment": {"id":401,"workspaceId":9,"taskId":1,"fileName":"fixture.txt","sizeBytes":7,"uploadStatus":"pending"},
+          "uploadUrl":"https://storage.example.test/fixture","transferMode":"single",
+          "singleUploadThresholdBytes":9007199254740991,"maxFileSizeBytes":9007199254740991
+        }
+        """)
+        let upload = try await client().createAttachmentUpload(taskId: 1,
+            request: CreateAttachmentUploadRequest(fileName: "fixture.txt", contentType: "text/plain", sizeBytes: 7,
+                sha256: nil, clientUploadId: "large-limit"), workspaceId: 9)
+        XCTAssertEqual(upload.singleUploadThresholdBytes, 9_007_199_254_740_991)
+        XCTAssertEqual(upload.maxFileSizeBytes, 9_007_199_254_740_991)
+        XCTAssertFalse(upload.usesBlockUpload)
+    }
+
     func testCanonicalAttachmentBeforeRouteUsesExactScopeAndKeepsProviderOrderAndFullCount() async throws {
         let recorder = AttachmentRequestRecorder(); install(recorder, body: Self.page)
         let result = try await client().getAttachmentPage(workspaceID: 9, taskID: 1, page: BoardPageRequest(beforeID: 900))

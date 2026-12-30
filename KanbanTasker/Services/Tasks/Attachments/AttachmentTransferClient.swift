@@ -42,15 +42,25 @@ actor AttachmentTransferClient {
         )
     }
 
+    // The Azure Put Block List limit applies to block transfers only. Check it
+    // before allocating IDs and descriptors, without rounding up via addition.
+    nonisolated static func blockCount(sizeBytes: Int64, blockSizeBytes: Int64) throws -> Int {
+        guard sizeBytes >= 0, blockSizeBytes > 0 else { throw URLError(.badServerResponse) }
+        let count = sizeBytes == 0 ? 0 : 1 + (sizeBytes - 1) / blockSizeBytes
+        guard count <= 50_000 else { throw URLError(.dataLengthExceedsMaximum) }
+        return Int(count)
+    }
+
     private func uploadBlocks(
         source: AttachmentUploadSource,
         uploadSession: AttachmentUploadSession,
         uploadURL: URL,
         progress: @escaping @Sendable (Double) -> Void
     ) async throws -> AttachmentTransferResult {
-        let blockSize = max(1, Int(uploadSession.blockSizeBytes ?? 8 * 1024 * 1024))
+        let blockSizeBytes = uploadSession.blockSizeBytes ?? 8 * 1024 * 1024
+        let totalBlocks = try Self.blockCount(sizeBytes: source.sizeBytes, blockSizeBytes: blockSizeBytes)
+        let blockSize = Int(blockSizeBytes)
         let totalBytes = max(1, source.sizeBytes)
-        let totalBlocks = Int((source.sizeBytes + Int64(blockSize) - 1) / Int64(blockSize))
         let blockIds = (0..<totalBlocks).map(Self.blockId(for:))
         var uploadedBytes: Int64 = 0
         let concurrency = max(1, min(uploadSession.blockUploadConcurrency ?? 2, 3))
