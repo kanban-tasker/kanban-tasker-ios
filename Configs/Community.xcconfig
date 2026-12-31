@@ -19,4 +19,13 @@ PRIVACY_URL =
 TERMS_URL =
 SUPPORT_URL =
 
+// Identity defaults are inherited by all targets, including watch and widgets.
+KT_BUILD_PROFILE = BOARDS_COMMUNITY
+KT_PROFILE_REQUIREMENT = KT_REQUIRE_INDEPENDENT
+KT_APP_ID = org.example.boards.community
+KT_TEST_ID = $(KT_APP_ID).tests
+KT_APP_SCHEME = boards-apple
+KT_APP_INFO = Configs/Info.plist
+KT_ENTITLEMENTS_ROOT = .
+
 #include? "Overrides.local.xcconfig"

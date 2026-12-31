@@ -1,5 +1,17 @@
 import Foundation
 
+// Compiled into the app, watch and both widgets. A broken private include must
+// fail the build instead of silently changing the installation or the StoreKit path.
+#if KT_REQUIRE_INDEPENDENT && !BOARDS_COMMUNITY && !(DEBUG && KT_MOCK_STORE)
+#error("The independent build requires its installation profile. Check your local xcconfig files.")
+#endif
+#if KT_REQUIRE_MANAGED && (!KT_NATIVE_MANAGED || BOARDS_COMMUNITY)
+#error("The requested Apple installation profile is missing or incomplete. Check Profile.local.xcconfig.")
+#endif
+#if KT_NATIVE_MANAGED && (!KT_REQUIRE_MANAGED || BOARDS_COMMUNITY)
+#error("Conflicting Apple installation profiles. Use a separate checkout for each installation.")
+#endif
+
 // The app, watch and their widget extensions must generate and accept the
 // same installation's links, even when both editions are installed.
 nonisolated enum WidgetLinkScheme {
@@ -22,7 +34,11 @@ enum WidgetAgendaSnapshotState: String, Codable, Equatable, Sendable {
 }
 
 struct WidgetAgendaSnapshot: Codable, Equatable, Sendable {
+    #if KT_NATIVE_MANAGED
+    static let appGroupIdentifier = (Bundle.main.object(forInfoDictionaryKey: "KTAppGroup") as? String) ?? ""
+    #else
     static let appGroupIdentifier = "group.org.example.boards.community"
+    #endif
     static let fileName = "today-agenda.json"
 
     var generatedAt: Date

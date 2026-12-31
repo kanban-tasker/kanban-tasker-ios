@@ -640,6 +640,7 @@
 /* Begin XCBuildConfiguration section */
 		5AA9E5FF2FB2D920008888ED /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5AA9E6302FB2E201008888ED /* Debug.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -696,13 +697,14 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG BOARDS_COMMUNITY $(inherited)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(KT_BUILD_PROFILE) $(KT_PROFILE_REQUIREMENT) $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
 		};
 		5AA9E6002FB2D920008888ED /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5AA9E6312FB2E201008888ED /* Release.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -752,19 +754,18 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "BOARDS_COMMUNITY $(inherited)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(KT_BUILD_PROFILE) $(KT_PROFILE_REQUIREMENT) $(inherited)";
 				SWIFT_COMPILATION_MODE = wholemodule;
 			};
 			name = Release;
 		};
 		5AA9E6022FB2D920008888ED /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5AA9E6302FB2E201008888ED /* Debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = KanbanTasker/KanbanTasker.entitlements;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = KanbanTasker/KanbanTasker.mac.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(KT_ENTITLEMENTS_ROOT)/KanbanTasker/KanbanTasker.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "$(KT_ENTITLEMENTS_ROOT)/KanbanTasker/KanbanTasker.mac.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
 				DEAD_CODE_STRIPPING = YES;
@@ -773,7 +774,7 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				"ENABLE_USER_SELECTED_FILES[sdk=macosx*]" = readwrite;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Configs/Info.plist;
+				INFOPLIST_FILE = "$(KT_APP_INFO)";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -789,7 +790,8 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID)";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
@@ -806,15 +808,14 @@
 		};
 		5AA9E6032FB2D920008888ED /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5AA9E6312FB2E201008888ED /* Release.xcconfig */;
 			buildSettings = {
 				DEPLOYMENT_POSTPROCESSING = YES;
 				STRIP_INSTALLED_PRODUCT = YES;
 				STRIP_STYLE = "non-global";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = KanbanTasker/KanbanTasker.entitlements;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = KanbanTasker/KanbanTasker.mac.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(KT_ENTITLEMENTS_ROOT)/KanbanTasker/KanbanTasker.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "$(KT_ENTITLEMENTS_ROOT)/KanbanTasker/KanbanTasker.mac.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
 				DEAD_CODE_STRIPPING = YES;
@@ -823,7 +824,7 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				"ENABLE_USER_SELECTED_FILES[sdk=macosx*]" = readwrite;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Configs/Info.plist;
+				INFOPLIST_FILE = "$(KT_APP_INFO)";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -839,7 +840,8 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID)";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
@@ -870,7 +872,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_TEST_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
@@ -896,7 +898,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_TEST_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
@@ -910,7 +912,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = KanbanTaskerWidgets/KanbanTaskerWidgets.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(KT_ENTITLEMENTS_ROOT)/KanbanTaskerWidgets/KanbanTaskerWidgets.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -922,7 +924,8 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.widgets;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID).widgets";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -942,7 +945,7 @@
 				STRIP_INSTALLED_PRODUCT = YES;
 				STRIP_STYLE = "non-global";
 				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = KanbanTaskerWidgets/KanbanTaskerWidgets.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(KT_ENTITLEMENTS_ROOT)/KanbanTaskerWidgets/KanbanTaskerWidgets.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -954,7 +957,8 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.widgets;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID).widgets";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -971,7 +975,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = KanbanTaskerWatch/KanbanTaskerWatch.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(KT_ENTITLEMENTS_ROOT)/KanbanTaskerWatch/KanbanTaskerWatch.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
 				DEAD_CODE_STRIPPING = YES;
@@ -983,7 +987,8 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.watchkitapp;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID).watchkitapp";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = watchos;
@@ -1006,7 +1011,7 @@
 				STRIP_INSTALLED_PRODUCT = YES;
 				STRIP_STYLE = "non-global";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = KanbanTaskerWatch/KanbanTaskerWatch.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(KT_ENTITLEMENTS_ROOT)/KanbanTaskerWatch/KanbanTaskerWatch.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
 				DEAD_CODE_STRIPPING = YES;
@@ -1018,7 +1023,8 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.watchkitapp;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID).watchkitapp";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = watchos;
@@ -1038,7 +1044,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = KanbanTaskerWatchWidgets/KanbanTaskerWatchWidgets.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(KT_ENTITLEMENTS_ROOT)/KanbanTaskerWatchWidgets/KanbanTaskerWatchWidgets.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1049,7 +1055,8 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.watchkitapp.widgets;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID).watchkitapp.widgets";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = watchos;
@@ -1072,7 +1079,7 @@
 				STRIP_INSTALLED_PRODUCT = YES;
 				STRIP_STYLE = "non-global";
 				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = KanbanTaskerWatchWidgets/KanbanTaskerWatchWidgets.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(KT_ENTITLEMENTS_ROOT)/KanbanTaskerWatchWidgets/KanbanTaskerWatchWidgets.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1083,7 +1090,8 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.watchkitapp.widgets;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID).watchkitapp.widgets";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = watchos;
@@ -1113,7 +1121,8 @@
 					"@loader_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.watchtests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID).watchtests";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SUPPORTED_PLATFORMS = "watchos watchsimulator";
@@ -1139,7 +1148,8 @@
 					"@loader_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.watchtests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID).watchtests";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SUPPORTED_PLATFORMS = "watchos watchsimulator";
@@ -1153,6 +1163,7 @@
 		};
 		8A13D0010000000000000001 /* PlayLocal */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8A13D0100000000000000002 /* PlayLocal.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -1209,19 +1220,18 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG BOARDS_COMMUNITY $(inherited)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(KT_BUILD_PROFILE) $(KT_PROFILE_REQUIREMENT) $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = PlayLocal;
 		};
 		8A13D0010000000000000002 /* PlayLocal */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 8A13D0100000000000000002 /* PlayLocal.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = KanbanTasker/KanbanTasker.entitlements;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = KanbanTasker/KanbanTasker.mac.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(KT_ENTITLEMENTS_ROOT)/KanbanTasker/KanbanTasker.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "$(KT_ENTITLEMENTS_ROOT)/KanbanTasker/KanbanTasker.mac.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
 				DEAD_CODE_STRIPPING = YES;
@@ -1230,7 +1240,7 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				"ENABLE_USER_SELECTED_FILES[sdk=macosx*]" = readwrite;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Configs/Info.plist;
+				INFOPLIST_FILE = "$(KT_APP_INFO)";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -1246,7 +1256,8 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID)";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
@@ -1277,7 +1288,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_TEST_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
@@ -1291,7 +1302,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = KanbanTaskerWidgets/KanbanTaskerWidgets.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(KT_ENTITLEMENTS_ROOT)/KanbanTaskerWidgets/KanbanTaskerWidgets.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1303,7 +1314,8 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.widgets;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID).widgets";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1320,7 +1332,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = KanbanTaskerWatch/KanbanTaskerWatch.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(KT_ENTITLEMENTS_ROOT)/KanbanTaskerWatch/KanbanTaskerWatch.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
 				DEAD_CODE_STRIPPING = YES;
@@ -1332,7 +1344,8 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.watchkitapp;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID).watchkitapp";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = watchos;
@@ -1352,7 +1365,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = KanbanTaskerWatchWidgets/KanbanTaskerWatchWidgets.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(KT_ENTITLEMENTS_ROOT)/KanbanTaskerWatchWidgets/KanbanTaskerWatchWidgets.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1363,7 +1376,8 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.watchkitapp.widgets;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID).watchkitapp.widgets";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = watchos;
@@ -1393,7 +1407,8 @@
 					"@loader_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.watchtests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID).watchtests";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SUPPORTED_PLATFORMS = "watchos watchsimulator";
@@ -1407,6 +1422,7 @@
 		};
 		8A13D0020000000000000001 /* Staging */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8A13D0100000000000000003 /* Staging.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -1463,19 +1479,18 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG STAGING BOARDS_COMMUNITY $(inherited)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG STAGING $(KT_BUILD_PROFILE) $(KT_PROFILE_REQUIREMENT) $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Staging;
 		};
 		8A13D0020000000000000002 /* Staging */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 8A13D0100000000000000003 /* Staging.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = KanbanTasker/KanbanTasker.entitlements;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = KanbanTasker/KanbanTasker.mac.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(KT_ENTITLEMENTS_ROOT)/KanbanTasker/KanbanTasker.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "$(KT_ENTITLEMENTS_ROOT)/KanbanTasker/KanbanTasker.mac.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
 				DEAD_CODE_STRIPPING = YES;
@@ -1484,7 +1499,7 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				"ENABLE_USER_SELECTED_FILES[sdk=macosx*]" = readwrite;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Configs/Info.plist;
+				INFOPLIST_FILE = "$(KT_APP_INFO)";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -1500,7 +1515,8 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID)";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
@@ -1531,7 +1547,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_TEST_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
@@ -1545,7 +1561,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = KanbanTaskerWidgets/KanbanTaskerWidgets.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(KT_ENTITLEMENTS_ROOT)/KanbanTaskerWidgets/KanbanTaskerWidgets.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1557,7 +1573,8 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.widgets;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID).widgets";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1574,7 +1591,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = KanbanTaskerWatch/KanbanTaskerWatch.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(KT_ENTITLEMENTS_ROOT)/KanbanTaskerWatch/KanbanTaskerWatch.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
 				DEAD_CODE_STRIPPING = YES;
@@ -1586,7 +1603,8 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.watchkitapp;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID).watchkitapp";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = watchos;
@@ -1606,7 +1624,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = KanbanTaskerWatchWidgets/KanbanTaskerWatchWidgets.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(KT_ENTITLEMENTS_ROOT)/KanbanTaskerWatchWidgets/KanbanTaskerWatchWidgets.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1617,7 +1635,8 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.watchkitapp.widgets;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID).watchkitapp.widgets";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = watchos;
@@ -1647,7 +1666,8 @@
 					"@loader_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.boards.community.watchtests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KT_APP_ID).watchtests";
+				DEVELOPMENT_TEAM = "$(KT_TEAM_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SUPPORTED_PLATFORMS = "watchos watchsimulator";
