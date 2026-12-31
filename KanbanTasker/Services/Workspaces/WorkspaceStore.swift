@@ -917,6 +917,13 @@ final class WorkspaceStore {
         guard usesBoundedDiscoveryCatalogs, accountSessionGeneration == account, !workspaceDiscovery.hasLostAuthority else { return false }
         let operationAPI = api, readID = UUID(); workspaceDiscoverySelectionRead = readID
         workspaceDiscoveryPointID = id
+        // A failed switch must not block count updates for the workspace still on screen.
+        // A newer switch or catalog read owns its own selection target.
+        defer {
+            if accountSessionGeneration == account, workspaceDiscoverySelectionRead == readID {
+                workspaceDiscoveryPointID = selectedWorkspaceId
+            }
+        }
         do {
             let scalar = try await operationAPI.getDiscoveryWorkspace(id: id).details
             try ensureAccountOperationIsCurrent(account)
@@ -963,7 +970,10 @@ final class WorkspaceStore {
     }
 
     private func invalidateDiscoveryPoint(kind: DiscoveryWriteKind, id: Int) {
-        if kind == .workspace, workspaceDiscoveryPointID == id { workspaceDiscoverySelectionRead = UUID() }
+        if kind == .workspace, workspaceDiscoveryPointID == id {
+            workspaceDiscoverySelectionRead = UUID()
+            workspaceDiscoveryPointID = selectedWorkspaceId
+        }
         if kind == .board, boardDiscoveryPointID == id { boardDiscoverySelectionRead = UUID() }
     }
 
@@ -5894,6 +5904,7 @@ final class WorkspaceStore {
         workspaceDiscovery.close(); boardDiscovery.close()
         discoveredWorkspace = nil; discoveredBoard = nil
         workspaceDiscoverySelectionRead = UUID(); boardDiscoverySelectionRead = UUID()
+        workspaceDiscoveryPointID = nil
         discoveryWritesInFlight = []; unconfirmedDiscoveryWrites = []
         activeWorkspaceBootstrapID = nil
         workspaceLoadGeneration &+= 1
