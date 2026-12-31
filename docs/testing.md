@@ -19,7 +19,25 @@ For watchOS, run `bash checks/community.sh watch`. XCTest can print “Executed 
 
 The workflow uses GitHub's [hosted Xcode 27 image](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md). It checks the [runner environment](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#runner-context) before checkout, uses a read-only repository token and leaves checkout credentials unpersisted. Keep self-hosted runner groups and signing credentials inaccessible to this repository, including through organization settings. A workflow check alone cannot enforce runner assignment for a changed workflow.
 
-The default app uses server sign-in. The independent billing test checks server access with billing on and off, rejects conflicting status and confirms that no product, recovery or restore calls reach StoreKit. Store-specific mocks require a second test host. The mac pass runs BillingStoreTests in an isolated unsigned Debug host with the managed compilation condition, a reserved invalid origin and no operator configuration. Never ship that test build. Run `bash checks/community.sh providers` for the macOS provider checks alone. They use generated identifiers and fixture values, check the bundled provider selection and receipt isolation, and never complete a real provider login. Signed-device callback and consent checks still require your own registrations. Use a local Debug override only after checking the default build. Keep overrides outside version control and use separate app containers when changing installations.
+## What the local suites verify
+
+| Check | Coverage |
+| --- | --- |
+| Default client | Server sign-in, access with Billing on and off, conflicting access responses and the absence of StoreKit product, recovery or restore calls in independent builds. |
+| Store fixtures | The phone and Mac suites build a separate Debug host with an isolated identity and mock store. The Mac host is unsigned. Never ship either test build. |
+| `bash checks/community.sh providers` | The Mac provider suite checks bundled provider settings and receipt isolation using generated identifiers and fixtures. Signed-device callback and consent checks still require your own registrations. |
+
+## Verify the installed simulator settings
+
+After running the app from Xcode, check which server and sign-in mode reached the installed app. With just one iPhone simulator running and the default identifier, use the following commands. Replace `booted` with the simulator UDID if several are running, and substitute your bundle ID if you changed it.
+
+```sh
+app=$(xcrun simctl get_app_container booted org.example.boards.community app)
+plutil -extract API_BASE_URL raw -o - "$app/Info.plist"
+plutil -extract AUTHENTICATION_MODE raw -o - "$app/Info.plist"
+```
+
+An untouched checkout gives `https://boards.example.invalid` and `oidc`. After [local setup](../README.md#run-on-a-simulator), expect `http://127.0.0.1:51470` and `oidc`. For your own native registrations, expect your HTTPS origin and `providers`. If the values differ, check [configuration precedence](configuration.md#which-file-wins), rebuild and check again before signing in. Keep private origins out of public issue reports.
 
 ## Check an offline release
 
@@ -41,7 +59,7 @@ Release builds strip local symbols during Xcode postprocessing. Keep the matchin
 
 1. Sign in and verify the intended workspace opens. Cancel a second sign-in, relaunch, and verify no stale callback changes your account.
 2. Create one all-day and one timed task with a file. Compare Today, Calendar and Boards on phone and tablet. Open the task from a widget. Check the watch after a refresh and inspect the same workspace on Mac.
-3. With server Billing disabled, verify the plan, payment and credit controls stay hidden. With Billing connected, check real plan details, a denied quota operation and recovery after a temporary server outage. Neither configuration should open StoreKit.
+3. With server Billing disabled, verify the plan, payment and credit controls stay hidden. Add a small attachment to a test task and open it again after a reload. With Billing connected, check plan details, a denied quota operation and recovery after a temporary server outage. Neither independent configuration should open StoreKit.
 4. Sign out and verify previous account content clears. Check session continuity during an in-place signed upgrade separately. Simulator tests do not establish store upgrade behavior.
 
 For the Compose demo, use `API_BASE_URL = http:/$()/127.0.0.1:51470` in Configs/Debug.local.xcconfig on a simulator running on the Docker host. The sample provider uses loopback and cannot sign in from another device. A physical phone requires a reachable TLS installation with matching callback and issuer settings. No hosted service or operator repository is needed for these checks.
