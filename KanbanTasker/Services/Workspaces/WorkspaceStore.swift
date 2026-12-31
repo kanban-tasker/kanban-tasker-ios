@@ -847,16 +847,26 @@ final class WorkspaceStore {
                 return
             }
         }
+        await refreshSelectedWorkspacePoint(id: id, account: account, owner: owner, api: operationAPI)
+    }
+
+    private func refreshSelectedWorkspacePoint(id: Int, account: UInt, owner: String?, api operationAPI: any KanbanAPIProviding) async {
+        let selection = workspaceSelectionGeneration, readID = workspaceDiscoverySelectionRead
+        let load = workspaceLoadGeneration
+        func isCurrent() -> Bool {
+            accountSessionGeneration == account && hostedStartupOwnerIdentity == owner &&
+            workspaceSelectionGeneration == selection && selectedWorkspaceId == id && workspaceLoadGeneration == load &&
+            workspaceDiscoverySelectionRead == readID && !workspaceDiscovery.hasLostAuthority
+        }
         do {
+            try ensureHostedStartupOwner(owner)
             let result = try await operationAPI.getDiscoveryWorkspace(id: id)
             try ensureAccountOperationIsCurrent(account)
             try ensureHostedStartupOwner(owner)
-            guard workspaceSelectionGeneration == selection, selectedWorkspaceId == id, workspaceDiscoverySelectionRead == readID,
-                  !workspaceDiscovery.hasLostAuthority else { return }
+            guard isCurrent(), result.id == id else { return }
             discoveredWorkspace = result.details
         } catch {
-            guard hostedStartupOwnerIdentity == owner, accountSessionGeneration == account, workspaceSelectionGeneration == selection, workspaceDiscoverySelectionRead == readID else { return }
-            guard !Self.isCancellation(error) else { return }
+            guard isCurrent(), !Self.isCancellation(error) else { return }
             if isDiscoveryAuthorityFailure(error) { discoveredWorkspace = nil; workspaceDiscovery.denyAuthority() }
             errorMessage = APIError.userFacingMessage(for: error)
         }
@@ -907,6 +917,13 @@ final class WorkspaceStore {
         guard usesBoundedDiscoveryCatalogs, accountSessionGeneration == account, !workspaceDiscovery.hasLostAuthority else { return false }
         let operationAPI = api, readID = UUID(); workspaceDiscoverySelectionRead = readID
         workspaceDiscoveryPointID = id
+        // A failed switch must not block count updates for the workspace still on screen.
+        // A newer switch or catalog read owns its own selection target.
+        defer {
+            if accountSessionGeneration == account, workspaceDiscoverySelectionRead == readID {
+                workspaceDiscoveryPointID = selectedWorkspaceId
+            }
+        }
         do {
             let scalar = try await operationAPI.getDiscoveryWorkspace(id: id).details
             try ensureAccountOperationIsCurrent(account)
@@ -953,7 +970,10 @@ final class WorkspaceStore {
     }
 
     private func invalidateDiscoveryPoint(kind: DiscoveryWriteKind, id: Int) {
-        if kind == .workspace, workspaceDiscoveryPointID == id { workspaceDiscoverySelectionRead = UUID() }
+        if kind == .workspace, workspaceDiscoveryPointID == id {
+            workspaceDiscoverySelectionRead = UUID()
+            workspaceDiscoveryPointID = selectedWorkspaceId
+        }
         if kind == .board, boardDiscoveryPointID == id { boardDiscoverySelectionRead = UUID() }
     }
 
@@ -2058,6 +2078,7 @@ final class WorkspaceStore {
         defer { discoveryWritesInFlight.remove(writeKey) }
         let operationAPI = api
         let selection = boardSelectionGeneration, pointRead = boardDiscoverySelectionRead
+        let owner = hostedStartupOwnerIdentity, workspaceSelection = workspaceSelectionGeneration
         do {
             try ensureAccountOperationIsCurrent(account)
             var saved = try await operationAPI.saveBoard(board, workspaceId: workspace)
@@ -2069,6 +2090,14 @@ final class WorkspaceStore {
             boardDiscovery.acknowledgeMutation(); invalidateDiscoveryPoint(kind: .board, id: saved.id); discoveryMutationRevision &+= 1
             boardCount = nil
             boardCountRead = UUID()
+            // A rename leaves membership unchanged. For a creation, use the server's
+            // workspace total, even if the visible board page is filtered or incomplete.
+            if board.id == 0, workspaceSelectionGeneration == workspaceSelection, hostedStartupOwnerIdentity == owner,
+               !workspaceDiscovery.hasLostAuthority, workspaceDiscoveryPointID == nil || workspaceDiscoveryPointID == workspace {
+                workspaceDiscoveryPointID = workspace
+                invalidateDiscoveryPoint(kind: .workspace, id: workspace)
+                await refreshSelectedWorkspacePoint(id: workspace, account: account, owner: owner, api: operationAPI)
+            }
             return saved
         } catch {
             recordDiscoveryWriteFailure(error, key: writeKey, account: account, publishError: selectedWorkspaceId == workspace)
@@ -5875,6 +5904,7 @@ final class WorkspaceStore {
         workspaceDiscovery.close(); boardDiscovery.close()
         discoveredWorkspace = nil; discoveredBoard = nil
         workspaceDiscoverySelectionRead = UUID(); boardDiscoverySelectionRead = UUID()
+        workspaceDiscoveryPointID = nil
         discoveryWritesInFlight = []; unconfirmedDiscoveryWrites = []
         activeWorkspaceBootstrapID = nil
         workspaceLoadGeneration &+= 1

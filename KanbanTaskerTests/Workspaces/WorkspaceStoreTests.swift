@@ -1192,6 +1192,119 @@ final class WorkspaceStoreTests: XCTestCase {
         XCTAssertEqual(receipt?.id, 1_001); XCTAssertEqual(api.savedBoardIDs.count, 1)
     }
 
+    func testDiscoveredBoardCountUsesWorkspaceReceiptOnCreateAndDeleteButNotRename() async {
+        let api = CrossWorkspaceTaskMockAPI(), store = hostedEditorStore(api)
+        api.discoveryEnabled = true
+        api.discoveryWorkspaceIDs = [5]
+        let account = store.accountSessionGeneration
+        api.workspaceBoardCount = 17
+        let receipt = await store.saveDiscoveredBoard(board(id: 0, workspaceId: 5, name: "New"), account: account, workspace: 5)
+        guard var saved = receipt else { return XCTFail("Expected a confirmed create") }
+        XCTAssertEqual(store.selectedWorkspace?.boardCount, 17)
+        XCTAssertEqual(api.discoveryWorkspacePointIDs, [5])
+        XCTAssertTrue(api.discoveryWorkspacePages.isEmpty)
+        saved.name = "Renamed"
+        let edit = await store.saveDiscoveredBoard(saved, account: account, workspace: 5)
+        XCTAssertEqual(edit?.id, saved.id)
+        XCTAssertEqual(api.discoveryWorkspacePointIDs, [5])
+        api.workspaceBoardCount = 12
+        let removed = await store.deleteDiscoveredBoard(saved, account: account, workspace: 5)
+        XCTAssertTrue(removed)
+        XCTAssertEqual(store.selectedWorkspace?.boardCount, 12)
+        XCTAssertEqual(api.fullWorkspaceLoads, 0)
+    }
+
+    func testDiscoveredBoardCountRefreshesAfterAbandonedWorkspaceSwitch() async {
+        for outcome in ["unavailable", "cancelled", "archived"] {
+            let api = CrossWorkspaceTaskMockAPI(), store = hostedEditorStore(api)
+            api.discoveryEnabled = true
+            let account = store.accountSessionGeneration
+            if outcome == "unavailable" { api.discoveryPointError = .requestFailed(503, "Try again") }
+            if outcome == "cancelled" { api.discoveryPointReadCancellation = CancellationError() }
+            if outcome == "archived" { api.discoveryArchivedIDs = [9] }
+            let switched = await store.selectDiscoveredWorkspace(id: 9, account: account)
+            XCTAssertFalse(switched, outcome)
+            XCTAssertEqual(store.selectedWorkspaceId, 5, outcome)
+            api.discoveryPointError = nil
+            api.discoveryPointReadCancellation = nil
+            api.workspaceBoardCount = 17
+            let saved = await store.saveDiscoveredBoard(board(id: 0, workspaceId: 5, name: "New"), account: account, workspace: 5)
+            XCTAssertNotNil(saved, outcome)
+            XCTAssertEqual(api.discoveryWorkspacePointIDs, [9, 5], outcome)
+            XCTAssertEqual(store.selectedWorkspace?.boardCount, 17, outcome)
+        }
+    }
+
+    func testDiscoveredBoardCountCannotDisplaceNewerPendingWorkspaceSwitch() async {
+        let api = CrossWorkspaceTaskMockAPI(), store = hostedEditorStore(api)
+        api.discoveryEnabled = true
+        let account = store.accountSessionGeneration
+        let first = DiscoveryStoreGate(), second = DiscoveryStoreGate()
+        api.discoveryPointGate = first
+        let older = Task { await store.selectDiscoveredWorkspace(id: 9, account: account) }
+        guard await enteredDiscovery(first) else { older.cancel(); first.release(); return }
+        api.discoveryPointGate = second
+        let newer = Task { await store.selectDiscoveredWorkspace(id: 10, account: account) }
+        guard await enteredDiscovery(second) else {
+            older.cancel(); newer.cancel(); first.release(); second.release(); return
+        }
+        api.discoveryPointGate = nil
+        first.release()
+        let switched = await older.value
+        XCTAssertFalse(switched)
+        let saved = await store.saveDiscoveredBoard(board(id: 0, workspaceId: 5, name: "New"), account: account, workspace: 5)
+        XCTAssertNotNil(saved)
+        XCTAssertEqual(api.discoveryWorkspacePointIDs, [9, 10])
+        second.release()
+        let selected = await newer.value
+        XCTAssertTrue(selected)
+        XCTAssertEqual(store.selectedWorkspaceId, 10)
+    }
+
+    func testDiscoveredBoardCountRejectsLateAccountWorkspaceAndNewerReads() async {
+        for change in ["account", "workspace", "refresh"] {
+            let api = CrossWorkspaceTaskMockAPI(), store = hostedEditorStore(api), gate = DiscoveryStoreGate()
+            api.discoveryEnabled = true
+            api.discoveryPointGate = gate
+            api.workspaceBoardCount = 17
+            let account = store.accountSessionGeneration
+            let save = Task { await store.saveDiscoveredBoard(board(id: 0, workspaceId: 5, name: "New"), account: account, workspace: 5) }
+            guard await enteredDiscovery(gate) else { save.cancel(); return }
+            api.discoveryPointGate = nil
+            api.workspaceBoardCount = 23
+            if change == "account" {
+                await store.signOut()
+                store.authService = MutableAuthService(isAuthenticated: true)
+                store.isSignedIn = true
+                store.selectedWorkspaceId = 5
+            } else if change == "workspace" {
+                store.selectedWorkspaceId = 9
+                api.discoveryPointError = .requestFailed(403, "Old workspace denied")
+            }
+            if change != "workspace" { await store.loadWorkspaceDiscovery(query: "", archive: .active) }
+            gate.release()
+            let receipt = await save.value
+            XCTAssertNotNil(receipt)
+            XCTAssertFalse(store.workspaceDiscovery.hasLostAuthority)
+            XCTAssertEqual(store.selectedWorkspaceId, change == "workspace" ? 9 : 5)
+            if change != "workspace" { XCTAssertEqual(store.selectedWorkspace?.boardCount, 23) }
+        }
+    }
+
+    func testDiscoveredBoardCountFailureDoesNotReplayCreateOrRestoreDeniedAccess() async {
+        for status in [403, 503] {
+            let api = CrossWorkspaceTaskMockAPI(), store = hostedEditorStore(api)
+            api.discoveryEnabled = true
+            api.discoveryPointError = .requestFailed(status, "Read failed")
+            let receipt = await store.saveDiscoveredBoard(board(id: 0, workspaceId: 5, name: "New"),
+                account: store.accountSessionGeneration, workspace: 5)
+            XCTAssertEqual(receipt?.id, 1_001)
+            XCTAssertEqual(api.savedBoardIDs, [0])
+            XCTAssertEqual(store.workspaceDiscovery.hasLostAuthority, status == 403)
+            XCTAssertEqual(store.selectedWorkspace == nil, status == 403)
+        }
+    }
+
     func testHeldBoardSaveCannotOverwriteNewerBoardSelectionOrFreshScalar() async {
         let api = CrossWorkspaceTaskMockAPI(), store = hostedEditorStore(api), gate = DiscoveryStoreGate()
         api.discoveryEnabled = true; api.discoveryWriteGate = gate; store.selectedBoardId = 1
@@ -10442,6 +10555,7 @@ private final class CrossWorkspaceTaskMockAPI: KanbanAPIProviding, @unchecked Se
     var fullWorkspaceLoads = 0
     var discoveryWorkspacePages: [BoardPageRequest] = []
     var discoveryWorkspacePointIDs: [Int] = []
+    var workspaceBoardCount = 1_000
     var bootstrapWorkspaceGate: StepStoreReadGate?
     var bootstrapBoardGate: StepStoreReadGate?
     var bootstrapWorkspaceError: Error?
@@ -10802,7 +10916,7 @@ private final class CrossWorkspaceTaskMockAPI: KanbanAPIProviding, @unchecked Se
     private func discoveryWorkspace(_ id: Int) -> DiscoveryWorkspace {
         DiscoveryWorkspace(id: id, name: discoveryNames[id] ?? (discoveryEnabled ? "Canonical \(id)" : id == 9 ? "Client" : "Personal"), description: "Complete raw description",
             slug: "workspace-\(id)", role: discoveryRoles[id] ?? "Owner", createdAt: nil,
-            archivedAt: discoveryArchivedIDs.contains(id) ? Date(timeIntervalSince1970: 1) : nil, boardCount: 1_000, listCount: 0)
+            archivedAt: discoveryArchivedIDs.contains(id) ? Date(timeIntervalSince1970: 1) : nil, boardCount: workspaceBoardCount, listCount: 0)
     }
 
     private func discoverySlice(_ ids: [Int], page: BoardPageRequest) -> (ids: [Int], cursor: String?) {
