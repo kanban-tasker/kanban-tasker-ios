@@ -20,7 +20,7 @@ Build a SwiftUI client for your own Kanban Tasker server. The app runs on iPhone
 
 </details>
 
-The examples use fictional data in dark mode. Both light and dark modes are supported. [Artwork terms](ARTWORK.md)
+The examples use fictional data in dark mode. Both light and dark modes are supported.
 
 | Goal | Start here |
 | --- | --- |
