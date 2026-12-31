@@ -29,7 +29,10 @@ Use fixtures for missing, disabled, granted and expired Billing. Exercise an acc
 
 | Client | Counterpart | What was verified |
 | --- | --- | --- |
-| Apple 1.2.0, build 24 | Standalone Swift and local configuration | The standalone Swift check and 10 configuration checks passed. Xcode reported 1,938 macOS tests including 44 skips, followed by 62 provider tests, with zero failures. The iPhone simulator reported 1,928 tests including 43 skips and zero failures. |
+| Apple 1.2.0, build 24 | Standalone Swift and local configuration | The standalone Swift check and 10 configuration checks passed. |
+| macOS | Local release fixtures | Xcode reported 1,938 tests including 44 skips, plus 203 mock store and 62 provider tests. Zero failures. |
+| iPhone simulator | Local release fixtures | Xcode reported 1,928 tests including 43 skips, plus seven mock store tests. Zero failures. |
+| watchOS simulator | Companion app fixtures | The combined test result reported 25 passes with no skips or failures. |
 | iOS, iPadOS and macOS | [API 2.1.54](https://github.com/kanban-tasker/kanban-tasker/tree/v0.1.0) | The release check did not exercise a distribution-signed client against a running API. |
 
-Before distribution, verify the callback for each enabled provider, upgrade an existing installation and confirm that the same account and workspace reopen. Test purchases and restoration separately if Billing is enabled.
+To repeat these checks, run `bash checks/community.sh mac`, `bash checks/community.sh phone` and `bash checks/community.sh watch` from a clean clone with the matching simulator runtimes. The [test script](checks/community.sh) creates its own temporary devices. Mock store and provider tests do not authenticate a live account.\n\nBefore distribution, verify the callback for each enabled provider, upgrade an existing installation and confirm that the same account and workspace reopen. Test purchases and restoration separately if Billing is enabled.
