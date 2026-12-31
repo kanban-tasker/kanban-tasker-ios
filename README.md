@@ -7,7 +7,18 @@ Build a SwiftUI client for your own Kanban Tasker server. The app runs on iPhone
   <img src="docs/images/iphone-today.png" alt="Today on iPhone with the launch poster checklist open" width="24%">
 </p>
 
-[Watch the iPhone demo (22 s, silent MP4)](docs/demos/apple-demo.mp4) · Open the studio launch board from Today, check off a poster design step and review the schedule in Calendar.
+| Full-screen demo | What to look for |
+| --- | --- |
+| [iPhone (26 s, silent MP4)](docs/demos/iphone-poster.mp4) | Open the poster task, check the print proof and confirm progress in Today. |
+| [iPad (28 s, silent MP4)](docs/demos/ipad-studio.mp4) | Review the launch board, update the poster checklist and check Calendar. |
+| [Mac (29 s, silent MP4)](docs/demos/macos-studio.mp4) | Open the poster on the studio board, complete a step and compare Calendar with Today. |
+
+<details>
+<summary>View the Mac screenshot</summary>
+
+![Kanban Tasker running in dark mode on macOS with the Studio launch project](docs/images/macos-board.png)
+
+</details>
 
 The examples use fictional data in dark mode. Both light and dark modes are supported. [Artwork terms](ARTWORK.md)
 
