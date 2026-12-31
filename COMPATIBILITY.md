@@ -27,6 +27,16 @@ Use fixtures for missing, disabled, granted and expired Billing. Exercise an acc
 
 ## Compatibility checks for v0.1.0
 
+From a full clone of this repository, open the exact source used for these checks in a new sibling directory. Run in Bash with an unused destination.
+
+```sh
+git fetch --no-tags origin refs/tags/v0.1.0 &&
+  test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "f28219d1670bd1b9ed0dcf569203e529e1b03eff" &&
+  git worktree add --detach ../kanban-tasker-ios-v0.1.0 f28219d1670bd1b9ed0dcf569203e529e1b03eff
+```
+
+Build 24 is the source manifest value for this release. For an installed app, verify its actual build, bundle and team identifiers, keychain access groups and callback registrations before attempting an upgrade.
+
 | Client | Counterpart | What was verified |
 | --- | --- | --- |
 | Apple 1.2.0, build 24 | Standalone Swift and local configuration | The standalone Swift check and 10 configuration checks passed. |
