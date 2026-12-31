@@ -2,7 +2,7 @@
 
 ## Pick a deployment and sign-in method
 
-Choose the installation profile on the **API server**. Use the matching sign-in settings in Xcode. Changing the build configuration from Debug to Staging selects a set of client settings. It does not change the server's installation profile.
+Choose the [installation profile on the API server](https://github.com/kanban-tasker/kanban-tasker/blob/main/docs/installation-profiles.md). Use the matching sign-in settings in Xcode. Changing the build configuration from Debug to Staging selects a set of client settings. It does not change the server's installation profile.
 
 | Server profile | Sign-in on iPhone, iPad and Mac | Access and purchases |
 | --- | --- | --- |
@@ -11,6 +11,8 @@ Choose the installation profile on the **API server**. Use the matching sign-in 
 | `Managed` | The [provisioned distribution profile](#use-a-private-distribution-profile) uses native Microsoft and Apple sign-in, plus Google when enabled. The standard production profile enables all three. | The managed app uses the configured StoreKit catalog and verifies access with its backend. |
 
 The watch and widgets receive agenda data from the signed-in app. They have no separate sign-in screen. Local development authentication stays disabled. Independent builds use their own server and registrations. Changing a provider flag cannot turn a fork into a managed installation.
+
+When Billing is disabled, the server can still enforce attachment limits and workspace permissions. To enable [operator-funded Kora](https://github.com/kanban-tasker/kanban-tasker/blob/main/docs/configuration.md#operator-funded-kora), put the model API key on the server. Keep it out of Xcode settings, bundled files and app logs.
 
 ## One-time setup in Xcode
 
@@ -112,6 +114,8 @@ Choose a [shared scheme](../KanbanTasker.xcodeproj/xcshareddata/xcschemes/) in t
 | KanbanTasker Play Local | PlayLocal | PlayLocal | A separate local test configuration |
 | KanbanTasker Staging | Staging | Staging | Staging checks |
 | KanbanTaskerWatch | Debug | Release | Watch development and tests |
+
+The **Staging** scheme is optional. Leave it alone for the local demo. A fresh checkout points all four configurations at `boards.example.invalid`. To exercise a separate test installation, set its origin in `Configs/Staging.local.xcconfig` and check the resolved settings before launching it.
 
 Use **KanbanTasker** for an app archive that includes the watch and widgets. Use a separate simulator when two configurations share a bundle ID. Installing one over another can replace the app and reuse its saved data.
 
