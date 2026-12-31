@@ -14,3 +14,6 @@ DerivedData/
 *.xcresult
 *.local.plist
 Private/
+
+# Regenerate these from the release checkout.
+/release-inventory/
