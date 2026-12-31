@@ -2,6 +2,21 @@
 
 Build a SwiftUI client for your own Kanban Tasker server. The app runs on iPhone, iPad and Mac, with an Apple Watch companion and widgets. All four platforms require OS version 26 or later.
 
+<p>
+  <img src="docs/images/ipad-landscape.png" alt="Studio launch board with design and review checklists on iPad" width="71%">
+  <img src="docs/images/iphone-today.png" alt="Today on iPhone with the launch poster checklist open" width="24%">
+</p>
+
+[Watch the iPhone demo (22 s, silent MP4)](docs/demos/apple-demo.mp4) · Open the studio launch board from Today, check off a poster design step and review the schedule in Calendar.
+
+The examples use fictional data in dark mode. Both light and dark modes are supported. [Artwork terms](ARTWORK.md)
+
+| Goal | Start here |
+| --- | --- |
+| Check a fresh clone | [Run the fixture tests](#try-the-project-without-a-server). The shared project uses a placeholder API address. |
+| Sign in and create a task | [Run on a simulator](#run-on-a-simulator) with the API demo on the same Mac. |
+| Connect to your own service | [Choose a server profile](docs/configuration.md#pick-a-deployment-and-sign-in-method) and configure browser sign-in or your own Microsoft, Google or Apple registrations. |
+
 ## Try the project without a server
 
 On a Mac with Xcode 27 and the iOS 27 simulator runtime, run this from the repository root.
@@ -16,7 +31,7 @@ The runner creates a temporary iPhone simulator, runs the app tests with fixture
 
 Open the shared project directly in Xcode. Choose the [deployment and sign-in method](docs/configuration.md#pick-a-deployment-and-sign-in-method), then follow the [one-time setup guide](docs/configuration.md#one-time-setup-in-xcode). Teams can [link a separate configuration repository](docs/configuration.md#keep-settings-in-a-separate-configuration-repository). Check [which scheme and settings apply](docs/configuration.md#which-file-wins) before installing over an existing app.
 
-1. Start a Kanban API with OpenID Connect enabled. For the local demo, follow **Container quick start** in the `kanban-tasker` repository on the same Mac. Wait for `http://127.0.0.1:51470/health/ready` to return HTTP 200.
+1. Start a Kanban API with OpenID Connect enabled. For the local demo, follow the [API container quick start](https://github.com/kanban-tasker/kanban-tasker#container-quick-start) on the same Mac. Wait for `http://127.0.0.1:51470/health/ready` to return HTTP 200.
 2. In the Apple checkout, create the Git-ignored file `Configs/Debug.local.xcconfig`. For the local demo use this line.
 
    ```xcconfig
@@ -41,6 +56,7 @@ For a real device, [generate a project with your identifiers](docs/configuration
 | Set up an installation, authentication, operator links or build overrides | [Configuration reference](docs/configuration.md) |
 | Run automated tests or exercise a signed build | [Verification guide](docs/testing.md) |
 | Preserve an existing session and installation identity | [Compatibility](COMPATIBILITY.md) |
+| Understand Git tags and update the app version or build number | [Release versions](docs/releases.md) and [Xcode version settings](docs/configuration.md#target-identity-and-version) |
 
 ## Forks and branding
 
