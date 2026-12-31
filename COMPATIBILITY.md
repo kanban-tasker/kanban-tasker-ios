@@ -24,3 +24,12 @@ The independent project uses its own bundle ID for the task and task-drag types.
 ## Regression checks
 
 Use fixtures for missing, disabled, granted and expired Billing. Exercise an account switch and a canceled login. Compare Today and Calendar in two time zones. Check widget navigation and a restored session with a device build. Label simulator and StoreKit fixture results separately from signed-device results.
+
+## Compatibility checks for v0.1.0
+
+| Client | Counterpart | What was verified |
+| --- | --- | --- |
+| Apple 1.2.0, build 24 | Standalone Swift and local configuration | The standalone Swift check and 10 configuration checks passed. Xcode reported 1,938 macOS tests including 44 skips, followed by 62 provider tests, with zero failures. The iPhone simulator reported 1,928 tests including 43 skips and zero failures. |
+| iOS, iPadOS and macOS | [API 2.1.54](https://github.com/kanban-tasker/kanban-tasker/tree/v0.1.0) | The release check did not exercise a distribution-signed client against a running API. |
+
+Before distribution, verify the callback for each enabled provider, upgrade an existing installation and confirm that the same account and workspace reopen. Test purchases and restoration separately if Billing is enabled.
