@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 0.1.0
 
 The app and Watch agenda now include offline license information. Release builds strip local symbols from the app and widget executables.
 
