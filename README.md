@@ -2,6 +2,15 @@
 
 Build a SwiftUI client for your own Kanban Tasker server. The app runs on iPhone, iPad and Mac, with an Apple Watch companion and widgets. All four platforms require OS version 26 or later.
 
+<p>
+  <img src="docs/images/ipad-landscape.png" alt="Studio launch board with design and review checklists on iPad" width="71%">
+  <img src="docs/images/iphone-today.png" alt="Today on iPhone with the launch poster checklist open" width="24%">
+</p>
+
+[Watch the iPhone demo (22 s, silent MP4)](docs/demos/apple-demo.mp4) · Open the studio launch board from Today, check off a poster design step and review the schedule in Calendar.
+
+The examples use fictional data in dark mode. Both light and dark modes are supported. [Artwork terms](ARTWORK.md)
+
 | Goal | Start here |
 | --- | --- |
 | Check a fresh clone | [Run the fixture tests](#try-the-project-without-a-server). The shared project uses a placeholder API address. |
