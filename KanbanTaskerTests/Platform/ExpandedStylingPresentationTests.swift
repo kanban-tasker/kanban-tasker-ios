@@ -32,17 +32,25 @@ final class SnapshotHostingController<Content: View>: UIHostingController<Conten
 /// Offline visual fixtures: no authentication, purchases, writes or model calls.
 @MainActor
 final class ExpandedStylingPresentationTests: XCTestCase {
-    // Keep each appearance independently bounded by CI's per-test timeout.
-    // Both tests retain the complete surface/size matrix, including expanded phones.
-    func testSecondarySurfacesRenderInLightAppearanceAndAdaptiveWidths() async throws {
-        try await renderSecondarySurfaces(scheme: .light)
+    // Bound each XCTest separately. The full phone matrix can otherwise exceed
+    // the simulator's 120-second limit even when every snapshot succeeds.
+    func testSecondarySurfacesInLightModeAtStandardTextSize() async throws {
+        try await renderSecondarySurfaces(scheme: .light, accessibility: false)
     }
 
-    func testSecondarySurfacesRenderInDarkAppearanceAndAdaptiveWidths() async throws {
-        try await renderSecondarySurfaces(scheme: .dark)
+    func testSecondarySurfacesInLightModeAtAccessibilityTextSize() async throws {
+        try await renderSecondarySurfaces(scheme: .light, accessibility: true)
     }
 
-    private func renderSecondarySurfaces(scheme: ColorScheme) async throws {
+    func testSecondarySurfacesInDarkModeAtStandardTextSize() async throws {
+        try await renderSecondarySurfaces(scheme: .dark, accessibility: false)
+    }
+
+    func testSecondarySurfacesInDarkModeAtAccessibilityTextSize() async throws {
+        try await renderSecondarySurfaces(scheme: .dark, accessibility: true)
+    }
+
+    private func renderSecondarySurfaces(scheme: ColorScheme, accessibility: Bool) async throws {
         var configuration = AppConfiguration.current
         configuration.apiBaseURL = URL(string: "https://styling.example.test")!
         configuration.authMode = .localDevelopment
@@ -124,7 +132,9 @@ final class ExpandedStylingPresentationTests: XCTestCase {
             apiBaseURL: .constant("https://styling.example.test"), localUser: .constant("design@example.test"),
             isBusy: false, useLocalDevAuth: {}))), at: 4)
         #endif
-        for (width, height, textSize) in sizes {
+        let layouts = sizes.filter { $0.2.isAccessibilitySize == accessibility }
+        XCTAssertFalse(layouts.isEmpty, "Missing secondary surface layouts for this text size group")
+        for (width, height, textSize) in layouts {
             #if os(macOS)
             // Only the content changes. Don't repeatedly take and relinquish
             // key-window focus for noninteractive appearance snapshots.
