@@ -26,7 +26,10 @@ Open the shared project directly in Xcode. Choose the [deployment and sign-in me
    Keep `/$()/` as written so Xcode treats the slashes as part of the URL. For a remote server, use its [HTTPS origin](docs/configuration.md#which-file-wins). The default placeholder cannot sign you in.
 
 3. Open `KanbanTasker.xcodeproj`. Select the **KanbanTasker** scheme and an iPhone simulator. Run the app, choose **Continue with single sign-on** and sign in through the browser. Use the demo account from the API setup guide if you started the local example.
-4. Open Boards, create a task due today and check that it appears in Today. Relaunch and confirm the task is still there. Rebuild after changing the API origin.
+4. Open **Boards**. If the workspace is empty, tap **+** to add a board, enter a name and tap **Save**. You need a board before you can add tasks.
+5. Open the board and tap **+** to add a task. Enter a title, turn on **Due**, select today's date and tap **Save**. Open **Today** and check that the task appears. Relaunch the app and confirm the task is still there.
+
+Rebuild after changing the API origin.
 
 For a real device, [generate a project with your identifiers](docs/configuration.md#use-your-own-native-registrations) and use a reachable HTTPS origin. Your signing team supplies the provisioning profiles. Direct Microsoft, Google and Apple sign-in are optional. Billing is a separate server choice. This client shows the server's plan when enabled and omits StoreKit purchases and restore.
 
