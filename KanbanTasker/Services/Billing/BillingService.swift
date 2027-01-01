@@ -540,7 +540,7 @@ actor BackendVerifiedAppleBillingService: BillingService {
             if let key = processed.deliveryProofKey {
                 return .refreshCanonical(earlier: processed.exactDisposition == "expired_previously_delivered", proofKey: key)
             }
-            return .purchased(nil, entitlementActive: processed.response?.entitlementActive)
+            return .purchased(nil, entitlementActive: processed.response?.legacySubscriptionActive)
         case .userCancelled:
             Self.logDiagnostics("backend purchase cancelled product=\(productId)")
             return .userCancelled

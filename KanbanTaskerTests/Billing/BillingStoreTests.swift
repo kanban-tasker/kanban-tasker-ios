@@ -2257,6 +2257,76 @@ final class BillingStoreTests: XCTestCase {
         XCTAssertGreaterThan(store.workspaceAccessRefreshRevision, revision)
     }
 
+    func testLegacySubscriptionAcknowledgementRespectsBothFieldNames() throws {
+        let cases: [(String, Bool?)] = [
+            (#","subscriptionEntitled":true"#, true),
+            (#","subscriptionEntitled":false"#, false),
+            (#","entitlementActive":true"#, true),
+            (#","entitlementActive":false"#, false),
+            (#","subscriptionEntitled":false,"entitlementActive":true"#, false),
+            (#","subscriptionEntitled":true,"entitlementActive":false"#, false),
+            (#","subscriptionEntitled":null"#, nil),
+            ("", nil)
+        ]
+        for (fields, expected) in cases {
+            let json = """
+            {"provider":"apple","productCode":"kanban_tasker","planCode":"personal_monthly",
+             "status":"active","fulfilled":true\(fields)}
+            """
+            let response = try JSONDecoder().decode(AppleTransactionVerifyResponse.self, from: Data(json.utf8))
+            XCTAssertEqual(response.legacySubscriptionActive, expected, fields)
+        }
+    }
+
+    func testLegacyPurchaseCannotShowPersonalOnFreeAfterCancelledOrFailedRefresh() async {
+        let product = BillingProduct(id: "monthly", displayName: "Monthly", description: "",
+                                     displayPrice: "$5.99", periodLabel: "Every month")
+        for active: Bool? in [false, nil] {
+            for cancelled in [true, false] {
+                let service = MockBillingService()
+                service.purchaseOutcome = .purchased(nil, entitlementActive: active)
+                let store = BillingStore(configuration: testConfiguration(mode: .appleBackend), service: service,
+                                         billingOverviewLoader: { force in
+                    XCTAssertTrue(force)
+                    if cancelled { throw CancellationError() }
+                    throw BillingOverviewTestError.unavailable
+                })
+                store.apply(overview: testBackendOverview(planCode: "free"))
+
+                await store.purchase(product)
+
+                XCTAssertEqual(service.purchaseCallCount, 1)
+                XCTAssertFalse(store.hasPersonalAccess)
+                XCTAssertFalse(store.isCurrentSubscriptionProduct(product))
+                XCTAssertNotEqual(store.statusMessage, "Personal is active.")
+                if cancelled {
+                    XCTAssertEqual(store.plansOverviewState, .current)
+                    XCTAssertEqual(store.plansDisplayPlan, .freeCloud)
+                } else {
+                    XCTAssertEqual(store.workspaceAccess, .unavailable)
+                }
+            }
+        }
+    }
+
+    func testFreshPersonalOverviewWinsOverInactiveOrMissingLegacyFlag() async {
+        let personal = testBackendOverview(planCode: "personal_monthly")
+        for active: Bool? in [false, nil] {
+            let service = MockBillingService()
+            service.purchaseOutcome = .purchased(nil, entitlementActive: active)
+            let store = BillingStore(configuration: testConfiguration(mode: .appleBackend), service: service,
+                                     billingOverviewLoader: { _ in personal })
+            store.apply(overview: testBackendOverview(planCode: "free"))
+
+            await store.purchase(BillingProduct(id: "monthly", displayName: "Monthly", description: "",
+                                                displayPrice: "$5.99", periodLabel: "Every month"))
+
+            XCTAssertEqual(service.purchaseCallCount, 1)
+            XCTAssertTrue(store.hasPersonalAccess)
+            XCTAssertEqual(store.statusMessage, "Personal is active.")
+        }
+    }
+
     func testAcknowledgedInactivePurchaseDoesNotBridgeOrApplyPersonal() async {
         let service = MockBillingService()
         service.purchaseOutcome = .purchased(
@@ -4944,7 +5014,7 @@ final class BillingStoreTests: XCTestCase {
 
     func testAuthoritativeFreeOverviewClearsVerifiedPurchaseBridge() async throws {
         let service = MockBillingService()
-        service.purchaseOutcome = .purchased(nil)
+        service.purchaseOutcome = .purchased(nil, entitlementActive: true)
         service.entitlement = nil
         let store = BillingStore(configuration: testConfiguration(mode: .appleBackend), service: service)
         store.apply(overview: testBackendOverview(planCode: "free"))
@@ -5010,7 +5080,7 @@ final class BillingStoreTests: XCTestCase {
 
     func testVerifiedPersonalPurchaseMarksProductCurrentWhileOverviewSettles() async {
         let service = MockBillingService()
-        service.purchaseOutcome = .purchased(nil)
+        service.purchaseOutcome = .purchased(nil, entitlementActive: true)
         service.entitlement = nil
         let store = BillingStore(configuration: testConfiguration(mode: .appleBackend), service: service)
         store.apply(overview: testBackendOverview(planCode: "free"))
