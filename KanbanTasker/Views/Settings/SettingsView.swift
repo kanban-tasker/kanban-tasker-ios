@@ -41,6 +41,18 @@ struct FeedbackSettingsPresentation {
     }
 }
 
+struct SourceCodeLink: View {
+    static let repositoryURL = URL(string: "https://github.com/kanban-tasker/kanban-tasker-ios")!
+
+    var body: some View {
+        Link(destination: Self.repositoryURL) {
+            Label("View source code on GitHub", systemImage: "arrow.up.right.square")
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 44, alignment: .leading)
+        }
+    }
+}
+
 struct SettingsView: View {
     @State private var navigation: SettingsNavigationState
     private let usesExistingNavigation: Bool
@@ -644,6 +656,8 @@ struct SettingsView: View {
         Section("About") {
             LabeledContent("Version", value: AppVersionInfo.currentVersionDisplayValue)
             LabeledContent("Build", value: AppVersionInfo.currentBuildDisplayValue)
+            SourceCodeLink()
+                .accessibilityIdentifier("settings-source-code")
             SoftwareNoticesButton()
             AppLegalLinks()
             if let permission = KoraSharingPermission(store: store) {
