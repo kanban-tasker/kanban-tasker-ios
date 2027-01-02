@@ -458,7 +458,7 @@ struct SchedulerTimeGrid: View {
   private func hourLabel(_ hour: Int) -> String {
     // A stable non-transition day supplies locale-aware wall-clock labels.
     let reference =
-      calendar.date(from: DateComponents(year: 2026, month: 1, day: 15, hour: hour)) ?? selectedDate
+      calendar.date(from: DateComponents(year: 2027, month: 1, day: 15, hour: hour)) ?? selectedDate
     var style = Date.FormatStyle.dateTime.hour()
     style.timeZone = calendar.timeZone
     return reference.formatted(style)

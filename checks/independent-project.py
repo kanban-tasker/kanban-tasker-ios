@@ -1,5 +1,6 @@
 """Prepare an unsigned community Xcode project with an operator's own identifiers."""
 import argparse
+from itertools import dropwhile
 from pathlib import Path
 import plistlib
 import re
@@ -17,6 +18,10 @@ def prepare(bundle_id, output, apple):
     if (not re.fullmatch(r"[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*){2,}", bundle_id)
             or bundle_id.startswith(("johnsontech.", "com.johnsontech.", "org.example."))):
         raise ValueError("Supply your own lowercase reverse-DNS app identifier.")
+    # A sibling checkout (../MyBoards) is valid. Never let recursive mkdir
+    # walk back out of a named directory such as Private/../MyBoards.
+    if output.name in {"", ".."} or ".." in dropwhile(lambda part: part == "..", output.parts):
+        raise ValueError("Choose a new project directory without embedded '..' components.")
     project = SOURCE / "KanbanTasker.xcodeproj/project.pbxproj"
     defaults = (SOURCE / "Configs/Community.xcconfig").read_text()
     if ("KT_BUILD_PROFILE = BOARDS_COMMUNITY" not in defaults or PLACEHOLDER not in defaults
@@ -24,7 +29,12 @@ def prepare(bundle_id, output, apple):
         raise ValueError("Run in an unmodified community project.")
     # Only tracked sources, never DerivedData, developer overrides or signing material.
     tracked = subprocess.check_output(["git", "ls-files", "-z", "--", *TREES], cwd=SOURCE)
-    output.mkdir(parents=True, exist_ok=False)
+    # Resolve the parent only. An existing final symlink must fail like any
+    # other existing destination, even when its target is missing.
+    display_path = output
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output = output.parent.resolve(strict=True) / output.name
+    output.mkdir(exist_ok=False)
     for rel in tracked.decode().rstrip("\0").split("\0"):
         src, target = SOURCE / rel, output / rel
         if src.is_symlink() or not src.resolve().is_relative_to(SOURCE) or ".local." in src.name:
@@ -43,8 +53,8 @@ def prepare(bundle_id, output, apple):
             entitlements = plistlib.loads(path.read_bytes())
             entitlements["com.apple.developer.applesignin"] = ["Default"]
             path.write_bytes(plistlib.dumps(entitlements))
-    print("Open", output / "KanbanTasker.xcodeproj")
-    print("Configure", output / "Configs/Overrides.local.xcconfig")
+    print("Open", display_path / "KanbanTasker.xcodeproj")
+    print("Configure", display_path / "Configs/Overrides.local.xcconfig")
 
 
 if __name__ == "__main__":

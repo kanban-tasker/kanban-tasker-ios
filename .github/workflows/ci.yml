@@ -29,8 +29,8 @@ jobs:
         run: |
           swiftc KanbanTasker/Services/Authentication/ServerLogin.swift checks/ServerPolicy.swift -o "$RUNNER_TEMP/server-policy"
           "$RUNNER_TEMP/server-policy"
-      - name: Check watch result handling
+      - name: Check project generation, releases and watch results
         if: matrix.suite == 'watch'
-        run: python3 -B checks/test_watch_results.py
+        run: python3 -B -m unittest discover -s checks -p 'test_*.py'
       - name: Run isolated Apple tests
         run: bash checks/community.sh "${{ matrix.suite }}"

@@ -55,12 +55,46 @@ jobs:
           echo "tag=v$stable" >> "$GITHUB_OUTPUT"
           echo "notes=$(base64 -w0 "$RUNNER_TEMP/notes.md")" >> "$GITHUB_OUTPUT"
 
-  release:
+  inventory:
     needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+
+      - name: Generate CycloneDX inventories for the verified merge
+        shell: bash
+        env:
+          TAG: ${{ needs.verify.outputs.tag }}
+          MERGE: ${{ github.event.pull_request.merge_commit_sha }}
+        run: python -I scripts/release-sbom.py "$TAG" "$MERGE"
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: inventory-${{ github.run_attempt }}
+          path: release-inventory/*.cdx.json
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: [verify, inventory]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.inventory.outputs.artifact }}
+          merge-multiple: true
+          digest-mismatch: error
+          path: inventory
       - name: Publish the verified stable merge
         env:
           GH_TOKEN: ${{ github.token }}
@@ -75,6 +109,18 @@ jobs:
           test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$MERGE"
           echo "$NOTES" | base64 -d > "$RUNNER_TEMP/notes.md"
           test -s "$RUNNER_TEMP/notes.md"
+          # The write job treats files strictly as data and never checks out the source.
+          files=(inventory/kanban-tasker-ios.cdx.json)
+          for file in "${files[@]}"; do
+            test -f "$file" && test ! -L "$file" || exit 1
+            jq -se --arg tag "$TAG" --arg sha "$MERGE" '
+              length == 1 and (.[0] |
+                .bomFormat == "CycloneDX" and .specVersion == "1.6"
+                and (.components | type == "array" and length > 0)
+                and (.metadata.component.properties |
+                  any(.name == "release:tag" and .value == $tag) and
+                  any(.name == "release:commit" and .value == $sha)))' "$file" >/dev/null
+          done
           if ! gh api "repos/$GH_REPO/git/ref/tags/$TAG" --silent 2>/dev/null; then
             gh api -X POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$MERGE" --silent
           fi
@@ -83,11 +129,26 @@ jobs:
           }
           check_tag
           if ! gh release view "$TAG" --json tagName >/dev/null 2>&1; then
-            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes "${files[@]}"
           fi
           check_tag
           gh release view "$TAG" --json tagName,isDraft,isPrerelease,body |
             jq -e --arg tag "$TAG" --rawfile notes "$RUNNER_TEMP/notes.md" '.tagName == $tag and (.isDraft or .isPrerelease | not) and (.body | gsub("\r";"") | contains($notes | rtrimstr("\n")))' >/dev/null
+          # A retry can add missing assets but must never replace an existing file.
+          for file in "${files[@]}"; do
+            asset=${file##*/}
+            digest="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+            remote_digest() {
+              gh api "repos/$GH_REPO/releases/tags/$TAG" |
+                jq -r --arg name "$asset" '.assets[] | select(.name == $name) | .digest'
+            }
+            current=$(remote_digest)
+            if [[ -z "$current" ]]; then
+              gh release upload "$TAG" "$file"
+              current=$(remote_digest)
+            fi
+            test "$current" = "$digest" || { echo "Review asset mismatch for $asset" >&2; exit 1; }
+          done
 
   sync-main-to-develop:
     needs: release

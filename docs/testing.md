@@ -1,6 +1,8 @@
 # Test an Apple client
 
-Run `python3 -B checks/test_profiles.py` from a Git checkout to verify the shared schemes, ignored overrides, project-wide configuration and independent project generation. It needs no Apple account or signing key. For an actual build, check the effective bundle identifiers, signing team and entitlement paths in Xcode for the app, watch and both widgets. Confirm [the selected configuration](configuration.md#which-file-wins) before launching an installed app.
+Run `python3 -B -m unittest discover -s checks -p 'test_*.py'` from the checkout root to run the same tooling tests as CI. They cover shared schemes, ignored overrides, independent project generation, release metadata, bundle validation and watch results. These tests need no Apple account or signing key.
+
+For an actual build, check the effective bundle identifiers, signing team and entitlement paths in Xcode for the app, watch and both widgets. Confirm [the selected configuration](configuration.md#which-file-wins) before launching an installed app.
 
 Use macOS and Xcode 27. [CI](../.github/workflows/ci.yml) runs the Mac, phone and watch suites. The Mac suite includes direct-provider checks. Run these commands from the repository root. Start with an unmodified checkout before adding machine-specific overrides.
 

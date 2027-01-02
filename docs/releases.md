@@ -22,3 +22,18 @@ The initial entries carry forward earlier release records. A store submission ca
 [Sync Main To Develop](../.github/workflows/sync-main-to-develop.yml) then opens or reuses a pull request to bring the released revision back into `develop`. Review the PR and choose **Create a merge commit**. To retry synchronization after a successful release, run the sync workflow on `main` with the existing stable tag, including its `v` prefix.
 
 Both workflows require Actions to be enabled on the named public upstream repository. Private copies and forks skip the release jobs. For a fork's own release process, review the repository name, numeric ID, tag policy and workflow permissions first. Pull requests from forks cannot trigger an upstream release.
+
+## Dependency inventories
+
+For new stable releases, download `kanban-tasker-ios.cdx.json` from the GitHub release. These CycloneDX 1.6 JSON files list the dependencies resolved at the release commit. Each file records the repository tag, commit and component version. See [compatibility checks](../COMPATIBILITY.md) for the client and server combinations tested. Older releases can predate this workflow.
+
+The shared Apple project pins its Swift dependencies in Package.resolved. The inventory records the remote package revisions. It does not describe the contents of a signed app or Apple system frameworks.
+
+To reproduce the inventory, use a clean checkout of a stable tag that contains the [generator](../scripts/release-sbom.py). Run the following from the repository root with Python 3.11 or later in a Bash shell. The output directory must be new.
+
+```sh
+tag=$(git describe --tags --exact-match --match 'v[0-9]*')
+python -I scripts/release-sbom.py "$tag" "$(git rev-parse HEAD)"
+```
+
+Compare the SHA-256 hashes with the GitHub release asset digests. The read-only job resolves dependencies. The release job checks the tag and commit before attachment. A retry can fill in a missing asset. If an existing digest differs, investigate the discrepancy and keep the original asset.
