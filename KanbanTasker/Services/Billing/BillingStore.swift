@@ -2065,16 +2065,21 @@ final class BillingStore {
                         (subscriptionState.isActive ? "Personal is active." : "Purchase verified. Your plan is up to date.")
                 }
             case .purchased(let entitlement, let entitlementActive):
-                if entitlementActive == false {
-                    clearRecentlyVerifiedSubscriptionProduct()
-                } else {
+                // Only an explicit active acknowledgement or a local StoreKit
+                // entitlement can mark a product current while Billing refreshes.
+                if entitlementActive ?? (entitlement != nil) {
                     markRecentlyVerifiedSubscriptionProduct(product.id)
                     if let entitlement {
                         apply(entitlement)
                     }
+                } else {
+                    clearRecentlyVerifiedSubscriptionProduct()
                 }
-                await refreshOverview(forceRefresh: true)
-                if scheduledProductId == product.id {
+                let refreshed = await refreshOverview(forceRefresh: true)
+                guard sessionGeneration == transactionSessionGeneration else { return }
+                if !refreshed, entitlementActive == nil, entitlement == nil {
+                    statusMessage = "Purchase verified. Refresh your plan to check your subscription."
+                } else if scheduledProductId == product.id {
                     statusMessage = "Plan change scheduled."
                 } else {
                     statusMessage = isCurrentSubscriptionProduct(product)

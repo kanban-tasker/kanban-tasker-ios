@@ -43,8 +43,8 @@ final class WhatsNewStoreTests: XCTestCase {
         XCTAssertFalse(WhatsNewCatalog.current.highlights.isEmpty)
     }
 
-    func testWorkflowUpdateShowsOnceAfterMaintenanceReleaseAndRemainsInSettings() {
-        _ = WhatsNewStore(defaults: defaults, release: release("1.1.1-workspace", automatic: false))
+    func testOpenSourceUpdateShowsOnceAfterWorkflowReleaseAndRemainsInSettings() {
+        _ = WhatsNewStore(defaults: defaults, release: release("1.2.0-workflows"))
         let owner = UUID()
         let update = WhatsNewStore(defaults: defaults)
         update.considerAutomaticPresentation(isSafeToPresent: true, owner: owner)
@@ -59,18 +59,15 @@ final class WhatsNewStoreTests: XCTestCase {
         XCTAssertEqual(relaunch.presentedRelease, WhatsNewCatalog.current)
     }
 
-    func testWorkflowReleaseOnlyAdvertisesShortcutsOnMac() {
+    func testOpenSourceReleaseLinksToTheAppleRepository() {
         let release = WhatsNewCatalog.current
-        XCTAssertEqual(release.id, "1.2.0-workflows")
+        XCTAssertEqual(release.id, "1.3.0-open-source")
         XCTAssertTrue(release.showAutomatically)
-        let ids = Set(release.highlights.map(\.id))
-        XCTAssertEqual(ids.count, release.highlights.count)
-        XCTAssertTrue(ids.isSuperset(of: ["scheduler", "all-day", "today", "first-board", "tasks", "lists"]))
-        #if os(macOS)
-        XCTAssertTrue(ids.contains("mac-shortcuts"))
-        #else
-        XCTAssertFalse(ids.contains("mac-shortcuts"))
-        #endif
+        XCTAssertTrue(release.showsSourceCodeLink)
+        XCTAssertEqual(release.highlights.first?.id, "open-source")
+        XCTAssertEqual(Set(release.highlights.map(\.id)).count, release.highlights.count)
+        XCTAssertEqual(SourceCodeLink.repositoryURL.absoluteString,
+                       "https://github.com/kanban-tasker/kanban-tasker-ios")
     }
 
     func testFreshInstallationAndFirstAdoptionAreSilent() {

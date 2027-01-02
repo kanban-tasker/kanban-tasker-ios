@@ -533,11 +533,19 @@ struct AppleTransactionVerifyResponse: Decodable, Equatable, Sendable {
     var status: String
     var fulfilled: Bool
     var entitlementActive: Bool? = nil
+    var subscriptionEntitled: Bool? = nil
     var purchaseId: Int?
     var subscriptionId: String?
     var originalTransactionId: String?
     var transactionId: String?
     var productId: String?
+
+    // Legacy acknowledgements have used both names. A delivery receipt by
+    // itself says nothing about whether the subscription is still active.
+    nonisolated var legacySubscriptionActive: Bool? {
+        if subscriptionEntitled == false || entitlementActive == false { return false }
+        return subscriptionEntitled ?? entitlementActive
+    }
 }
 
 nonisolated struct AppleMissedPurchaseResponse: Decodable, Sendable {

@@ -61,6 +61,11 @@ struct WhatsNewView: View {
                         }
                         .accessibilityElement(children: .combine)
                     }
+                    if release.showsSourceCodeLink {
+                        SourceCodeLink()
+                            .buttonStyle(.borderedProminent)
+                            .accessibilityIdentifier("whats-new-source-code")
+                    }
                 }
                 .frame(maxWidth: 560, alignment: .leading)
                 .padding(24)
